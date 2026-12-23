@@ -1,0 +1,115 @@
+# Veikalu saraksts. Jaunu veikalu pievieno, nokopējot kādu ierakstu.
+#   tips:   html    - parasta kategorijas lapa ar precēm
+#           shopify - Shopify veikals (ja products.json neizdodas, lasa kā html)
+#           teksts  - cenrādis kā vienlaidu teksts
+#   lapas:  kategoriju adreses
+#   prece:  regulārā izteiksme, kas atpazīst preces saiti
+#   nakama: kā veidojas 2., 3. ... lapas adrese ({n} = numurs), ja lapu ir vairākas
+#   seko:   papildus apmeklē kategorijas, kuru saites atbilst šai izteiksmei
+#   aktivs: false - veikalu izlaiž
+#   obligats: true - ja veikalu nevar nolasīt, GitHub atsūta kļūdas e-pastu
+
+dutchbulbs:
+  nosaukums: Dutch-Bulbs
+  valsts: EU
+  obligats: true
+  tips: html
+  lapas: ["https://dutch-bulbs.com/peonies/"]
+  seko: 'dutch-bulbs\.com/[a-z-]*peonies/?$'
+  prece: 'dutch-bulbs\.com/(product-)?(peony|paeonia)-[^/?#]+/?$'
+  nakama: "?p={n}"
+
+zalumnica:
+  nosaukums: Zaļumnīca
+  valsts: LV
+  tips: html
+  lapas: ["https://zalumnica.lv/produkti-kategorijas/veikals/stadis/peonijustadi/"]
+  prece: '/product/[^/?#]+/?$'
+
+darzaabc:
+  nosaukums: Dārza ABC
+  valsts: LV
+  tips: html
+  lapas: ["https://www.darzaabc.lv/lv/preces/peonijas-peoniju-gumi"]
+  prece: '/lv/prece/[^/?#]+/?$'
+  nakama: "?page={n}"
+
+loukykvet:
+  nosaukums: Loukykvět
+  valsts: LV
+  tips: html
+  lapas: ["https://www.loukykvet.lv/obchod/pivonky"]
+  prece: '/obchod/\d+-[^/?#]+/?$'
+
+sakstagals:
+  nosaukums: Stādi Sakstagals
+  valsts: LV
+  tips: html
+  lapas: ["http://www.stadi-sakstagals.lv/katalogs-1/params/category/254094/"]
+  prece: '/item/.+'
+
+kalbene:
+  nosaukums: Kalbene
+  valsts: LV
+  tips: html
+  lapas: ["https://www.kalbene.lv/veikals/category/peonijas-stadi/"]
+  prece: '/item/.+'
+
+staduezi:
+  nosaukums: Stādaudzētava EŽI
+  valsts: LV
+  tips: html
+  lapas: ["http://www.staduezi.lv/katalogs/ogulaji/params/category/76384/"]
+  prece: '/item/.+'
+
+ziemciesudarzs:
+  nosaukums: Ziemciešu dārzs
+  valsts: LV
+  tips: html
+  # Kategorijas nosaukums mainās katru sezonu, tāpēc to atrod pēc saites.
+  lapas: ["http://www.ziemciesudarzs.lv/veikals/item/peoniju-sakneni-piegade-2026-g-rudens/1-peonijas-bartzella-35-pumpuru-sakne/"]
+  seko: '/category/[^/]*peon'
+  prece: '/item/[^/]*peon[^/]*/.+'
+
+peonijustadi:
+  nosaukums: Peonijustadi.lv
+  valsts: LV
+  tips: html
+  lapas: ["http://www.peonijustadi.lv/"]
+  seko: 'peonij'
+  prece: 'peonij[^?#]*$|product_id=\d+'
+
+daugmale:
+  nosaukums: Daugmales peonijas
+  valsts: LV
+  tips: teksts
+  # Cenrādis katru gadu ir jaunā lapā - pavasarī pārbaudi adresi.
+  lapas: ["https://daugmalespeonijas.lv/wp/?page_id=2516"]
+  rinda: '\d+\s*[–-]\s*(?P<nosaukums>[^–€]{3,50}?)\s+[–-]\s[^€]{5,120}?€\s*(?P<cena>\d+(?:[.,]\d{1,2})?)'
+
+dutchgrown:
+  nosaukums: DutchGrown
+  valsts: EU
+  tips: shopify
+  lapas: ["https://www.dutchgrown.eu/collections/peonies"]
+  prece: '/products/[^/?#]+/?$'
+  nakama: "?page={n}"
+
+eurohosta:
+  nosaukums: Eurohosta
+  valsts: EU
+  tips: html
+  lapas: ["https://www.eurohosta.com/perennials/peonies"]
+  prece: 'eurohosta\.com/(paeonia|peony|pivonia)[^/?#]*$'
+  nakama: "?p={n}"
+
+pfingstrosen:
+  nosaukums: Pfingstrosen-Paradies
+  valsts: EU
+  tips: html
+  lapas:
+    - "https://pfingstrosen-paradies.de/en/produkt-kategorie/itoh-hybriden/"
+    - "https://pfingstrosen-paradies.de/en/produkt-kategorie/staudenpfingstrosen/"
+    - "https://pfingstrosen-paradies.de/en/produkt-kategorie/baumpaeonien/"
+  prece: '/en/shop/[^/]+/.*[^/]+/?$'
+  nakama: "page/{n}/"
