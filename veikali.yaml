@@ -10,6 +10,8 @@
 #   sezona: ja saitē ir gads, ņem tikai jaunāko
 #   detalas: lauks preces lapā, kurā rakstīta pieejamība
 #   laiks: cik sekundes veikalam atvēl (parasti 300)
+#   kurss: ja cenas nav eiro, cik valūtas vienību ir 1 EUR
+#   tikai_seko: sākumlapas preces neskaita, tikai atrastās kategorijas
 #   varianti: rezerves adreses, ko mēģina, ja `lapas` neatveras
 #   manuali: true - veikals bloķē automātiskus apmeklējumus; datus ņem no lapām,
 #            ko pats saglabā pārlūkā un ieliec mapē manuali/<kods>/ (skat. README)
@@ -97,6 +99,66 @@ daugmale:
   # Cenrādis katru gadu ir jaunā lapā - pavasarī pārbaudi adresi.
   lapas: ["https://daugmalespeonijas.lv/wp/?page_id=2516"]
   rinda: '\d+\s*[–-]\s*(?P<nosaukums>[^–€\d]{3,50}?)\s+[–-]\s[^€]{5,120}?€\s*(?P<cena>\d+(?:[.,]\d{1,2})?)'
+
+plants4you:
+  nosaukums: Plants4You
+  valsts: LV
+  tips: html
+  lapas: ["https://plants4you.lv/lv/CategoryGoodsList/Index/92"]
+  prece: '/ProductCard/Index/\d+/?$'
+  nakama: "https://plants4you.lv/lv/CategoryGoodsList/92?page={n0}"
+
+siguldasdarznieks:
+  nosaukums: Siguldas dārznieks
+  valsts: LV
+  tips: html
+  lapas: ["https://www.siguldasdarznieks.lv/siguldas-darznieks-stadu-sortiments/ziemcietes/peonijas"]
+  prece: 'siguldasdarznieks\.lv/b/[^/?#]+/?$'
+
+alexflowers:
+  nosaukums: Alex Flowers
+  valsts: LV
+  tips: html
+  lapas: ["https://alexflowers.lv/produktu-kategorijas/peonijas/"]
+  varianti: ["https://alexflowers.lv/en/product-category/peonies/"]
+  seko: '/(?:produktu-kategorijas|product-category)/[^/?#]*(?:itoh|intersek)[^/?#]*/?$'
+  prece: '/(?:produkts|products?)/[^/?#]+/?(?:\?v=\w+)?$'
+  nakama: "page/{n}/"
+
+berzini:
+  nosaukums: Bērziņi
+  valsts: LV
+  tips: html
+  # Peoniju sadaļa veikalā ir tikai sezonā; to meklē pēc saites veikala sākumlapā.
+  lapas: ["https://www.veikals.berzini.lv/e-veikals-st%C4%81du-audzetava"]
+  seko: '/[^/?#]*peoni[^/?#]*-c\d+/?$'
+  prece: '-p\d+/?$'
+  tikai_seko: true
+
+peonita:
+  nosaukums: Peonita
+  valsts: EU
+  tips: shopify
+  lapas: ["https://peonita.com/collections/all"]
+  prece: '/products/[^/?#]+/?$'
+  nakama: "?page={n}"
+
+peonynursery:
+  nosaukums: PeonyNursery.com
+  valsts: LT
+  tips: html
+  lapas: ["https://peonynursery.com/"]   # mazākais pasūtījums 58 EUR
+  prece: 'peonynursery\.com/product/[^/?#]+/?$'
+  nakama: "page/{n}/"
+
+floreagarden:
+  nosaukums: Florea Garden
+  valsts: EU
+  tips: shopify
+  lapas: ["https://floreagarden.com/collections/barrotade-pioner-pionrotter"]
+  prece: '/products/[^/?#]+/?$'
+  valuta: SEK
+  kurss: 11.25   # SEK par 1 EUR; nemainīgs, lai kursa svārstības neizskatītos pēc cenu izmaiņām
 
 dutchgrown:
   nosaukums: DutchGrown

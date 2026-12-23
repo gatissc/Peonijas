@@ -25,6 +25,8 @@ Reizi nedēļā (pirmdienas rītā) nolasa peoniju cenas veikalos no `veikali.ya
 
 Pārbaude sākas pati, un pēc ielasīšanas faili tiek izdzēsti. Par datumu pieņem augšupielādes dienu.
 
+Dutch-Bulbs to var darīt automātiski Windows dators: `dutchbulbs-automatika.zip` → `Uzstadit.cmd`.
+
 ## Uzturēšana
 
 - **Jauns veikals:** nokopē ierakstu `veikali.yaml` un pārbaudi ar `python -m peonijas --izmegini kods`.

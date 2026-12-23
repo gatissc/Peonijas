@@ -64,8 +64,12 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
         kl.termins = time.time() + visi[kods].get("laiks", 300)
         try:
             preces, piezime = (no_failiem(visi[kods], faili), "") if faili else nolasit(visi[kods], kl)
+            if kurss := visi[kods].get("kurss"):
+                for p in preces:
+                    p.cena = round(p.cena / kurss, 2)
+                piezime = piezime or f"Cenas pārrēķinātas no {visi[kods].get('valuta')} (1 EUR = {kurss})"
             ier, izl = sagatavot(preces, sin)
-            statuss = "ok" if ier or piezime else "kļūda"
+            statuss = "ok" if ier or (piezime and not visi[kods].get("kurss")) else "kļūda"
             if statuss != "ok":
                 piezime = f"Lapa atvērās, bet preces neatrada. Atbilde: {getattr(kl, 'pedeja', '?')}"
         except Kluda as e:

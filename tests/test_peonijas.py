@@ -37,6 +37,13 @@ from peonijas.skirnes import atslega, lidzigas, skaits, skirne
     ("Peonija Coral Charm, Loukykvět", "Coral Charm"),
     ("Callie's Memory", "Callie's Memory"),
     ("Immaculée", "Immaculée"),
+    ("Pion - King's Day", "King's Day"),
+    ("Green November - Pionbonza", None),
+    ("ALLAN ROGERS IZPĀRDOTS", "Allan Rogers"),
+    ("\u200bOLD ROSE DANDY", "Old Rose Dandy"),
+    ("Peonija MADAME CALOT", "Madame Calot"),
+    ("A.E. KUNDRED", "A.E. Kundred"),
+    ("Peony Mr. G.F. Hemerik", "Mr. G.F. Hemerik"),
     # Kļūdas, ko atklāja pirmā īstā palaišana
     ("PEPPERMINT- Nicholls/Wild & Son", "Peppermint"),
     ("BOWL OF CREAM -Klehm", "Bowl of Cream"),
@@ -194,3 +201,41 @@ def test_pieejamiba_preces_lapa():
                  "https://d.lv/lv/prece/bbb": l("Pēc pasūtījuma"), "https://d.lv/lv/prece/ccc": l("Ir pieejama")})
     p = nolasit({"tips": "html", "lapas": ["https://d.lv/x"], "prece": "/lv/prece/", "virsraksti": True, "detalas": "Preces pieejamība"}, kl)[0]
     assert [x.pieejamiba for x in p] == ["nav", "pasūtāma", "ir", "nezināma"]
+
+
+def test_jaunie_veikali(tmp_path):
+    import yaml
+    V = yaml.safe_load(open("veikali.yaml", encoding="utf-8"))
+    r = lambda k, l: [(x.nosaukums, x.cena, x.pieejamiba) for x in nolasit(V[k], Viltus(l))[0]]
+    b = lambda i, n, c: f'<div class="g"><a href="/lv/ProductCard/Index/{i}"><img></a><a href="/lv/ProductCard/Index/{i}">Peonija {n}</a><span>{c} €</span> <s>28.99 €</s><i>Aprīlis Atlikums: daži</i></div>'
+    p4 = "https://plants4you.lv/lv/CategoryGoodsList/"
+    assert r("plants4you", {p4 + "Index/92": "<body><div>" + b(1, "NEON", "10.39") + b(2, "DOOREN", "10.36") + "</div></body>",
+                            p4 + "92?page=1": "<body><div>" + b(3, "Primevere", "9.59") + b(2, "DOOREN", "10.36") + "</div></body>",
+                            p4 + "92?page=2": "<body><div>" + b(3, "Primevere", "9.59") + "</div></body>"}) == [
+        ("Peonija NEON", 10.39, "ir"), ("Peonija DOOREN", 10.36, "ir"), ("Peonija Primevere", 9.59, "ir")]
+    assert r("siguldasdarznieks", {V["siguldasdarznieks"]["lapas"][0]: '<ul><li><a href="/b/lavon">LAVON IZPĀRDOTA 25.00 EUR</a></li><li><a href="/b/top-hat"><h3>TOP HAT</h3>15.00 EUR</a></li></ul>'}) == [
+        ("LAVON IZPĀRDOTA", 25, "nav"), ("TOP HAT", 15, "nezināma")]
+    a = "https://alexflowers.lv/produktu-kategorijas/"
+    w = lambda s, n, c, x="": f'<li><a href="https://alexflowers.lv/produkts/{s}/"><h3>{n}</h3></a>Artikuls: 2030 <span class="price">{c}</span><a href="?add-to-cart=1">Grozā</a>{x}</li>'
+    sale = '<del>14,00 €</del> <span class="screen-reader-text">Original price was: 14,00 €.</span><ins>10,00 €</ins><span class="screen-reader-text">Current price is: 10,00 €.</span>'
+    assert r("alexflowers", {a + "peonijas/": f'<a href="{a}itoh-peonijas/">ITOH</a><ul>' + w("akron", "AKRON", "12,00 €", "Nav pārdošanā") + w("quitzin", "QUITZIN", "32,00 €") + "</ul>",
+                             a + "itoh-peonijas/": "<ul>" + w("bartzella", "BARTZELLA", sale) + w("hillary", "HILLARY", "18,00 €") + "</ul>"}) == [
+        ("AKRON", 12, "nav"), ("QUITZIN", 32, "nezināma"), ("BARTZELLA", 10, "nezināma"), ("HILLARY", 18, "nezināma")]
+    z = V["berzini"]["lapas"][0]
+    kr = '<li><a href="/veikals/Davanu-karte-p349">Dāvanu karte</a> €10.00</li>'
+    assert nolasit(V["berzini"], Viltus({z: kr})) == ([], "Peoniju sadaļas veikalā pašlaik nav")
+    j = json.dumps({"products": [{"title": "Pion - Coral Charm", "handle": "cc", "variants": [{"title": "Default Title", "price": "125.00", "available": True}]}]})
+    kl = Viltus({V["floreagarden"]["lapas"][0] + "/products.json?limit=250&page=1": j})
+    assert main(["floreagarden"], kl, tmp_path, "2027-01-04") == 0
+    db = sqlite3.connect(tmp_path / "data/peonijas.db")
+    assert db.execute("SELECT cena, piezime FROM cenas, parbaudes").fetchone() == (11.11, "Cenas pārrēķinātas no SEK (1 EUR = 11.25)")
+
+
+def test_peonynursery():
+    import yaml
+    V = yaml.safe_load(open("veikali.yaml", encoding="utf-8"))["peonynursery"]
+    w = lambda s, n, c, st: f'<li class="product {st}"><a href="https://peonynursery.com/product/{s}/"><h2>{n}</h2><span class="price">{c}</span></a><a href="?add-to-cart=1">{"Add to cart" if st == "instock" else "Read more"}</a></li>'
+    u = "https://peonynursery.com/"
+    p = nolasit(V, Viltus({u: "<ul>" + w("albert-crousse", "Albert Crousse", "<del>€ 12.00</del> <ins>€ 8.00</ins>", "instock") + w("aura", "Aura", "€ 18.00", "outofstock") + "</ul>",
+                           u + "page/2/": "<ul>" + w("sara", "Sara Bernhardt (Lemoine, 1906)", "€ 8.00", "instock") + w("rubin", "Rubin", "€ 8.00", "instock") + "</ul>"}))[0]
+    assert [(x.nosaukums, x.cena, x.pieejamiba) for x in p] == [("Albert Crousse", 8, "ir"), ("Aura", 18, "nav"), ("Sara Bernhardt (Lemoine, 1906)", 8, "ir"), ("Rubin", 8, "ir")]
