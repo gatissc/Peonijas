@@ -106,7 +106,7 @@ plants4you:
   tips: html
   lapas: ["https://plants4you.lv/lv/CategoryGoodsList/Index/92"]
   prece: '/ProductCard/Index/\d+/?$'
-  nakama: "https://plants4you.lv/lv/CategoryGoodsList/92?page={n0}"
+  nakama: "https://plants4you.lv/lv/CategoryGoodsList/92?page={n}"
 
 siguldasdarznieks:
   nosaukums: Siguldas dārznieks
@@ -140,6 +140,7 @@ peonita:
   valsts: EU
   tips: shopify
   lapas: ["https://peonita.com/collections/all"]
+  min_cena: 5   # izpārdotām retumu šķirnēm veikals liek simbolisku cenu 3,71
   prece: '/products/[^/?#]+/?$'
   nakama: "?page={n}"
 

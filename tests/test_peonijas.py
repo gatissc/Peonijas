@@ -210,8 +210,8 @@ def test_jaunie_veikali(tmp_path):
     b = lambda i, n, c: f'<div class="g"><a href="/lv/ProductCard/Index/{i}"><img></a><a href="/lv/ProductCard/Index/{i}">Peonija {n}</a><span>{c} €</span> <s>28.99 €</s><i>Aprīlis Atlikums: daži</i></div>'
     p4 = "https://plants4you.lv/lv/CategoryGoodsList/"
     assert r("plants4you", {p4 + "Index/92": "<body><div>" + b(1, "NEON", "10.39") + b(2, "DOOREN", "10.36") + "</div></body>",
-                            p4 + "92?page=1": "<body><div>" + b(3, "Primevere", "9.59") + b(2, "DOOREN", "10.36") + "</div></body>",
-                            p4 + "92?page=2": "<body><div>" + b(3, "Primevere", "9.59") + "</div></body>"}) == [
+                            p4 + "92?page=2": "<body><div>" + b(3, "Primevere", "9.59") + b(2, "DOOREN", "10.36") + "</div></body>",
+                            p4 + "92?page=3": "<body><div>" + b(3, "Primevere", "9.59") + "</div></body>"}) == [
         ("Peonija NEON", 10.39, "ir"), ("Peonija DOOREN", 10.36, "ir"), ("Peonija Primevere", 9.59, "ir")]
     assert r("siguldasdarznieks", {V["siguldasdarznieks"]["lapas"][0]: '<ul><li><a href="/b/lavon">LAVON IZPĀRDOTA 25.00 EUR</a></li><li><a href="/b/top-hat"><h3>TOP HAT</h3>15.00 EUR</a></li></ul>'}) == [
         ("LAVON IZPĀRDOTA", 25, "nav"), ("TOP HAT", 15, "nezināma")]

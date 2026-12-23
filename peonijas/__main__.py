@@ -68,6 +68,8 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
                 for p in preces:
                     p.cena = round(p.cena / kurss, 2)
                 piezime = piezime or f"Cenas pārrēķinātas no {visi[kods].get('valuta')} (1 EUR = {kurss})"
+            if m := visi[kods].get("min_cena"):
+                preces = [p for p in preces if p.cena >= m or p.pieejamiba != "nav"]
             ier, izl = sagatavot(preces, sin)
             statuss = "ok" if ier or (piezime and not visi[kods].get("kurss")) else "kļūda"
             if statuss != "ok":

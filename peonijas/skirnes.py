@@ -6,7 +6,7 @@ from difflib import SequenceMatcher
 # Preces peoniju sadaļās, kas nav viena konkrēta šķirne.
 NAV_SKIRNE = re.compile(
     r"mēsloj|mēslo[šs]|\bbalst|trepīt|fertili|collection|kolekcij|paket|bundle|"
-    r"gutschein|gift|\bmix\b|\bmiks|assort|bez nosaukuma|dāvanu|bonza|unbenannte|seedling|sämling|sekatē|grāmat", re.I)
+    r"gutschein|gift|\bmix\b|\bmiks|assort|bez nosaukuma|hepatica|dāvanu|bonza|unbenannte|seedling|sämling|sekatē|grāmat", re.I)
 
 _PEDINAS = re.compile(r"(?:^|(?<=[\s(]))['‘’`´„“”‚\"](.{2,45}?)['‘’`´“”\"](?=$|[\s),.;:/–—-])")
 _SKAITS = re.compile(r"\b(\d{1,2})\s*(?:gab|st\b|stk|pcs|pack|roots?\b|x\b)", re.I)
@@ -16,7 +16,7 @@ _FRAZES = re.compile(
     r"peony hybrid|patio podu sērija|patio peony|\d\s*/\s*\d\s*pumpuru|ar \d.*pumpuriem", re.I)
 _VARDI = re.compile(
     r"\b(?:izpārdot\w*|jaunum\w*|pion|peonij\w*|peoniju|paeonia|peon(?:y|ies|ia)|pivonia|pivoine|pfingstrosen?|itoh|"
-    r"intersekcij\w*|intersectional|lactiflora|officinalis|suffruticosa|starpsugu|"
+    r"intersekcij\w*|intersectional|lactiflora|offici(?:on)?alis|officinalis|suffruticosa|starpsugu|"
     r"hibrīd\w*|ķīnas|dārza|pienziedu|ārstniecības|lakstaug\w*|kokveida|krūmveida|"
     r"gumsakn\w*|gum[iu]|sakn\w*|stād\w*|podā|podos|jaunums|atlaide|"
     r"\d+\s*(?:gab|st|pcs)\b\.?|[CPR]\d{1,4})(?!\w)", re.I)
