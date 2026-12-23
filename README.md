@@ -15,12 +15,22 @@ Reizi nedēļā (pirmdienas rītā) nolasa peoniju cenas veikalos no `veikali.ya
 2. **Actions → Peoniju cenas → Run workflow**. Pēc dažām minūtēm `data` un `docs` būs aizpildīti. Darba kopsavilkumā redzams, cik preču nolasīts katrā veikalā.
 3. **Settings → Pages → Deploy from a branch → `main`, `/docs`**. Pārskats būs adresē `https://<lietotājs>.github.io/<repozitorijs>/`. Bezmaksas kontā Pages darbojas tikai publiskam repozitorijam; privātā lejupielādē `docs/index.html` un atver pārlūkā.
 
+## Veikali, kas bloķē GitHub (Dutch-Bulbs, Eurohosta)
+
+Šie veikali atsakās apkalpot automātiskus apmeklējumus, tāpēc lapu saglabā pats:
+
+1. Atver pārlūkā <https://dutch-bulbs.com/peonies/> vai <https://www.eurohosta.com/perennials/peonies>.
+2. Ctrl+S, veids **Webpage, HTML Only**. Ja preces ir vairākās lapās, saglabā katru ar citu nosaukumu.
+3. GitHub mapē `manuali/dutchbulbs` vai `manuali/eurohosta` izvēlies **Add file → Upload files** un ievelc failus.
+
+Pārbaude sākas pati, un pēc ielasīšanas faili tiek izdzēsti. Par datumu pieņem augšupielādes dienu.
+
 ## Uzturēšana
 
 - **Jauns veikals:** nokopē ierakstu `veikali.yaml` un pārbaudi ar `python -m peonijas --izmegini kods`.
 - **Viena šķirne ar dažādu rakstību:** pieraksti `sinonimi.yaml`. Labojums attiecas arī uz jau savākto vēsturi.
 - **Biežums:** `cron` rinda failā `.github/workflows/cenas.yml`.
-- **Kļūdas:** ja nevar nolasīt veikalu ar `obligats: true` (Dutch-Bulbs) vai nevienu veikalu, darbs beidzas ar kļūdu un GitHub atsūta e-pastu. Citu veikalu kļūdas redzamas pārskata lapas apakšā.
+- **Kļūdas:** ja nevar nolasīt pārlūkā saglabātu lapu, veikalu ar `obligats: true` vai nevienu veikalu, darbs beidzas ar kļūdu un GitHub atsūta e-pastu. Citu veikalu kļūdas redzamas pārskata lapas apakšā.
 - **Daugmales peonijas:** cenrādis katru gadu ir jaunā lapā, tāpēc pavasarī jānomaina adrese.
 
 ## Kā tiek salīdzināts

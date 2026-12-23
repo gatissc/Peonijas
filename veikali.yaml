@@ -7,12 +7,15 @@
 #   nakama: kā veidojas 2., 3. ... lapas adrese ({n} = numurs), ja lapu ir vairākas
 #   seko:   papildus apmeklē kategorijas, kuru saites atbilst šai izteiksmei
 #   aktivs: false - veikalu izlaiž
+#   varianti: rezerves adreses, ko mēģina, ja `lapas` neatveras
+#   manuali: true - veikals bloķē automātiskus apmeklējumus; datus ņem no lapām,
+#            ko pats saglabā pārlūkā un ieliec mapē manuali/<kods>/ (skat. README)
 #   obligats: true - ja veikalu nevar nolasīt, GitHub atsūta kļūdas e-pastu
 
 dutchbulbs:
   nosaukums: Dutch-Bulbs
   valsts: EU
-  obligats: true
+  manuali: true   # GitHub serveriem atbild HTTP 403
   tips: html
   lapas: ["https://dutch-bulbs.com/peonies/"]
   seko: 'dutch-bulbs\.com/[a-z-]*peonies/?$'
@@ -32,6 +35,7 @@ darzaabc:
   tips: html
   lapas: ["https://www.darzaabc.lv/lv/preces/peonijas-peoniju-gumi"]
   prece: '/lv/prece/[^/?#]+/?$'
+  virsraksti: true   # precēm sarakstā nav saišu, tās atrod pēc virsraksta un cenas
   nakama: "?page={n}"
 
 loukykvet:
@@ -59,7 +63,8 @@ staduezi:
   nosaukums: Stādaudzētava EŽI
   valsts: LV
   tips: html
-  lapas: ["http://www.staduezi.lv/katalogs/ogulaji/params/category/76384/"]
+  lapas: ["http://www.staduezi.lv/katalogs/ziemcietes/params/category/76384/"]
+  varianti: ["http://www.staduezi.lv/katalogs/jaunumi/params/category/76384/", "http://www.staduezi.lv/katalogs/ogulaji/params/category/76384/"]
   prece: '/item/.+'
 
 ziemciesudarzs:
@@ -98,6 +103,7 @@ dutchgrown:
 eurohosta:
   nosaukums: Eurohosta
   valsts: EU
+  manuali: true   # GitHub serveriem atbild HTTP 403
   tips: html
   lapas: ["https://www.eurohosta.com/perennials/peonies"]
   prece: 'eurohosta\.com/(paeonia|peony|pivonia)[^/?#]*$'

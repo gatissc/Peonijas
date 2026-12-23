@@ -1,0 +1,167 @@
+import json
+import sqlite3
+
+import pytest
+from peonijas import db as D
+from peonijas.__main__ import main
+from peonijas.lasitaji import Kluda, atrast_cenu, no_html, no_shopify, no_teksta, nolasit
+from peonijas.skirnes import atslega, lidzigas, skaits, skirne
+
+
+@pytest.mark.parametrize("raw,sagaidits", [
+    # Īsti nosaukumi no veikaliem, 2026-12-23
+    ("Peonijas CORAL SUNSET R381. Peoniju gumsaknes 6gab", "Coral Sunset"),
+    ("Itoh peonija BARTZELLA — koši dzeltena peonija, saknenis (1 gab.)", "Bartzella"),
+    ("ITOH starpsugu hibrīdpeonija 'Canary Brilliants' – stāda saknenis ar 3–5 pumpuriem (1 gab.)", "Canary Brilliants"),
+    ("Peonijas ITOH YELLOW CROWN. Peoniju stādi 1gab", "Yellow Crown"),
+    ("Peonija ELIZE LUNDY. Peoniju sakne 1gab", "Elize Lundy"),
+    ("Peonijas DUCHESSE DE NEMOURS. Peoniju saknes 1gab", "Duchesse de Nemours"),
+    ("Peonijas hibrīdās LEMON CHIFFON. Peoniju sakne 1gab", "Lemon Chiffon"),
+    ("Peonijas PEACHES AND CREAM Peoniju gumsaknes 1gab", "Peaches and Cream"),
+    ("Peonija hibrīdā 'Paula Fay' – agrīna, spilgti sārtrozā (gumsakne, 1 gab.)", "Paula Fay"),
+    ("Peonijas CORAL SUNSET Peoniju gumsaknes stādi 1gab", "Coral Sunset"),
+    ("Peonijas DR. F.G.BRETHOUR. Peoniju sakne 1gab", "Dr. F.G.Brethour"),
+    ("Paeonia (Itoh) Cora Luise", "Cora Luise"),
+    ("Peony Lois' Choice (Herbaceous)", "Lois' Choice"),
+    ("Peony Kelway's Supreme (Herbaceous)", "Kelway's Supreme"),
+    ("Peony itoh Hillary", "Hillary"),
+    ("Peony Coral Beach (King's Day)", "Coral Beach"),
+    ("Peonija intersekciju Bartzella /Paeonia itoh/", "Bartzella"),
+    ("Chinese or common garden peony Coral Charm /Paeonia lactiflora/", "Coral Charm"),
+    ("Peony Hybrid Red Charm /Paeonia Hybrid/", "Red Charm"),
+    ("Garden Treasure", "Garden Treasure"),
+    ("PATIO podu sērija – Dublin", "Dublin"),
+    ("1. Peonijas 'Bartzella' 3/5 pumpuru sakne", "Bartzella"),
+    ("'Red Sarah Bernhardt' Peonia", "Red Sarah Bernhardt"),
+    ("intersekciju grupas p.(paeonia x itoh) `Bartzella`", "Bartzella"),
+    ("Peonija Coral Charm, Loukykvět", "Coral Charm"),
+    ("Callie's Memory", "Callie's Memory"),
+    ("Immaculée", "Immaculée"),
+    ("Mēslojums šķīstošais PEONIJĀM košai ziedēšanai. 300g", None),
+    ("Krūmu balsts PUSLOKS 70x40cm augu (peoniju) atbalstīšanai 1gab", None),
+    ("Trepītes augu balstīšanai 60cm ZAĻAS 1gab", None),
+    ("Peony Rosette Collection", None),
+    ("Itoh Angebotspaket (3 St.)", None),
+    ("tumši rozā,bez nosaukuma", None),
+])
+def test_skirne(raw, sagaidits):
+    assert skirne(raw) == sagaidits
+
+
+def test_atslega_skaits():
+    assert atslega("Lois' Choice") == atslega("Lois Choice")
+    assert atslega("Immaculée") == atslega("Immaculee")
+    assert skaits("Peoniju gumsaknes 6gab") == 6 and skaits("saknenis ar 3–5 pumpuriem (1 gab.)") == 1
+
+
+@pytest.mark.parametrize("t,c", [("29,50 €", 29.5), ("€18.00", 18), ("20.00€ 15.00€", 20), ("1.234,50 €", 1234.5),
+                                 ("€7,69 Vairāk no €5,39", 7.69), ("70x40cm", None), ("€\xa011,97", 11.97)])
+def test_cena(t, c):
+    assert atrast_cenu(t) == c
+
+
+def test_html_kartites():
+    html = """<body><nav><a href="/product/coral-charm/">Coral Charm</a></nav><ul>
+    <li class="product outofstock"><a href="/product/coral-charm/"><img alt="x"></a><h5><a href="/product/coral-charm/">Coral Charm</a></h5>
+      <span class="price"><del>€22.00</del> <ins>€18.00</ins></span></li>
+    <li class="item"><a href="/product/bartzella/"><img alt="Peonija 'Bartzella'"></a>
+      <div><span class="old-price">€49.95</span><span class="special-price">€32.47</span></div><div>Ir noliktavā</div><a href="/product/bartzella/">Quick view</a></li>
+    <li><a href="/product/bez-cenas/">Bez Cenas</a></li></ul></body>"""
+    p = {x.url.split("/")[-2]: x for x in no_html(html, "https://v.lv/kat/", "/product/[^/]+/?$")}
+    assert set(p) == {"coral-charm", "bartzella"}
+    assert (p["coral-charm"].cena, p["coral-charm"].pieejamiba, p["coral-charm"].nosaukums) == (18, "nav", "Coral Charm")
+    assert (p["bartzella"].cena, p["bartzella"].pieejamiba, p["bartzella"].nosaukums) == (32.47, "ir", "Peonija 'Bartzella'")
+
+
+def test_html_viss_kartite_saite():
+    html = """<div><a href="/obchod/1-pivonka-x"><h3>Peonija X-Ray</h3><p>€7,69</p><p>Vairāk no €5,39</p><p>Izpārdots</p></a>
+    <a href="/obchod/2-pivonka-y"><h3>Peonija Solange</h3><p>€9,39</p></a></div>"""
+    p = no_html(html, "https://v.lv/obchod/pivonky", r"/obchod/\d+-[^/]+$")
+    assert [(x.nosaukums, x.cena, x.pieejamiba) for x in p] == [
+        ("Peonija X-Ray", 7.69, "nav"), ("Peonija Solange", 9.39, "nezināma")]
+
+
+def test_shopify_un_teksts():
+    j = json.dumps({"products": [{"title": "Peony Bartzella", "handle": "peony-bartzella", "variants": [
+        {"title": "3 roots", "price": "70.00", "available": False}, {"title": "1 root", "price": "24.90", "available": True}]}]})
+    p = no_shopify(j, "https://d.eu/collections/peonies")[0]
+    assert (p.cena, p.variants, p.pieejamiba, p.url) == (24.9, "1 root", "ir", "https://d.eu/products/peony-bartzella")
+    import yaml
+    rx = yaml.safe_load(open("veikali.yaml", encoding="utf-8"))["daugmale"]["rinda"]
+    t = """<p>· 119 – UNIQUE – Anderson – 1999-M – 80-90 cm € <b>60,00</b> Vidēji agrīna. Border Charm ·
+    64 – BORDER CHARM – Hollingswort – 1984-ML – 50-60 cm € 25,00 Labākā.</p>"""
+    assert [(x.nosaukums, x.cena) for x in no_teksta(t, "https://d.lv/", rx)] == [("UNIQUE", 60), ("BORDER CHARM", 25)]
+
+
+class Viltus:
+    def __init__(self, lapas): self.lapas, self.urls = lapas, []
+
+    def get(self, u):
+        self.urls.append(u)
+        if u not in self.lapas:
+            raise Kluda(f"HTTP 404: {u}")
+        return self.lapas[u]
+
+
+def test_lapas_un_apakskategorijas():
+    k = lambda n, c: f'<li><a href="https://v.lv/peony-{n}/">Peony {n}</a> €{c}</li>'
+    kl = Viltus({"https://v.lv/peonies/": f'<a href="/itoh-peonies/">Itoh</a><ul>{k("aaa", 1)}{k("bbb", 2)}</ul>',
+                 "https://v.lv/peonies/?p=2": f"<ul>{k('ccc', 3)}{k('bbb', 2)}</ul>",
+                 "https://v.lv/itoh-peonies/": f"<ul>{k('ddd', 4)}{k('aaa', 1)}</ul>"})
+    p, _ = nolasit({"tips": "html", "lapas": ["https://v.lv/peonies/"], "seko": r"v\.lv/[a-z-]*peonies/?$",
+                    "prece": r"v\.lv/peony-[^/]+/?$", "nakama": "?p={n}"}, kl)
+    assert sorted(x.cena for x in p) == [1, 2, 3, 4]
+
+
+def test_vesture(tmp_path):
+    db = D.atvert(tmp_path / "x.db")
+    def r(d, cena, st="ir", ok=True):
+        D.saglabat(db, "v", d, [("k", "u", "Bartzella", "bartzella", "Bartzella", 1, cena, st)] if cena else [], "ok" if ok else "kļūda")
+    rindas = lambda: [tuple(x) for x in db.execute("SELECT no,lidz,cena,pieejamiba FROM cenas ORDER BY no,id")]
+    r("2026-01-05", 20); r("2026-01-12", 20)
+    assert rindas() == [("2026-01-05", "2026-01-12", 20, "ir")]
+    r("2026-01-19", None, ok=False)          # veikals nebija sasniedzams: vēsture nepārtrūkst
+    r("2026-01-26", 20)
+    assert rindas() == [("2026-01-05", "2026-01-26", 20, "ir")]
+    r("2026-01-26", 15)                      # tajā pašā dienā cena mainījās
+    assert rindas() == [("2026-01-05", "2026-01-12", 20, "ir"), ("2026-01-26", "2026-01-26", 15, "ir")]
+    r("2026-02-02", None)                    # prece pazuda
+    r("2026-02-09", 15)                      # un atgriezās: jauna rinda
+    assert rindas()[1:] == [("2026-01-26", "2026-01-26", 15, "ir"), ("2026-02-09", "2026-02-09", 15, "ir")]
+
+
+def test_pilna_plusma(tmp_path):
+    u = "https://zalumnica.lv/produkti-kategorijas/veikals/stadis/peonijustadi/"
+    kl = Viltus({u: '<ul><li><a href="/product/cl/">Peonija Cora Luise</a> €10.00</li><li><a href="/product/b/">Bartzella</a> €20.00</li></ul>'})
+    assert main(["zalumnica"], kl, tmp_path, "2026-01-05") == 0
+    assert main(["dutchbulbs"], kl, tmp_path, "2026-01-05") == 0   # gaida saglabātu lapu
+    m = tmp_path / "manuali/dutchbulbs"; m.mkdir(parents=True)
+    (m / "Peonies.html").write_text('''<ol><li><a href="https://dutch-bulbs.com/product-peony-coral-charm/">Peony Coral Charm (Herbaceous)</a>
+      <span class="special-price">€12,97</span><span class="old-price">€19,95</span> In stock</li>
+      <li><a href="/peony-black-star-herbaceus/">Peony Black Star (Herbaceous)</a> €41,97 Out of stock</li></ol>''', "utf-8")
+    assert main(["dutchbulbs"], kl, tmp_path, "2026-01-05") == 0 and not list(m.glob("*.html"))
+    (m / "slikta.html").write_text("<p>Just a moment...</p>")
+    assert main(["dutchbulbs"], kl, tmp_path, "2026-01-05") == 1 and list(m.glob("*.html"))
+    db = sqlite3.connect(tmp_path / "data/peonijas.db")
+    assert {x[0] for x in db.execute("SELECT nosaukums FROM skirnes")} == {"Cora Louise", "Bartzella", "Coral Charm", "Black Star"}
+    assert "Cora Louise" in (tmp_path / "data/cenu_vesture.csv").read_text("utf-8-sig")
+    assert "/*DATI*/" not in (tmp_path / "docs/index.html").read_text("utf-8")
+
+
+def test_lidzigas():
+    d = {atslega(x): x for x in ["Scrumdiddlyumptious", "Scrumdidleumptious", "Coral Charm", "Coral Supreme"]}
+    assert [x[:2] for x in lidzigas(d)] == [("Scrumdiddlyumptious", "Scrumdidleumptious")]
+
+
+def test_bez_saitem():
+    k = lambda n, c, i: f'<div class="col"><div class="card"><a href="/img/{i}.jpg"><img src="/img/{i}.jpg"></a><h1>{n}</h1><p>līdz 17 cm</p><div class="b"><span>{c} €</span><button>Ielikt grozā</button></div></div></div>'
+    html = "<body><h1>Peonijas</h1><div class=row>" + k("Peonijas THE FAWN Peoniju saknes 1gab", "11,50", "fawn") + \
+        k("Peonijas CORAL SUNSET R381. Peoniju gumsaknes 6gab", "57,96", "cs") + k("Peonijas CORAL SUNSET Peoniju gumsaknes stādi 1gab", "12,36", "cs") + "</div></body>"
+    p = nolasit({"tips": "html", "lapas": ["https://d.lv/x"], "prece": "/lv/prece/", "virsraksti": True}, Viltus({"https://d.lv/x": html}))[0]
+    assert [(x.cena, x.url) for x in p] == [(11.5, "https://d.lv/x#fawn-1"), (57.96, "https://d.lv/x#cs-6"), (12.36, "https://d.lv/x#cs-1")]
+
+
+def test_varianti():
+    kl = Viltus({"https://v.lv/b": '<li><a href="/item/1/">`Virgilius`</a> €8.00</li>'})
+    cfg = {"tips": "html", "lapas": ["https://v.lv/a"], "varianti": ["https://v.lv/b"], "prece": "/item/"}
+    assert len(nolasit(cfg, kl)[0]) == 1
