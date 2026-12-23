@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "23 4 * * 1"   # pirmdienās 04:23 UTC (Rīgā 6:23 ziemā, 7:23 vasarā)
   workflow_dispatch:
+  push:
+    paths: ["manuali/**", "atjauninajums.zip"]   # saglabāta veikala lapa vai koda atjauninājums
 permissions:
   contents: write
 concurrency:
@@ -12,8 +14,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - name: Uzstādīt atjauninājumu, ja tāds augšupielādēts
+        run: |
+          if [ -f atjauninajums.zip ]; then
+            unzip -o -q atjauninajums.zip
+            rm atjauninajums.zip
+            # faili, kas kļūdas pēc nonāca repozitorija saknē
+            rm -f __init__.py __main__.py db.py lasitaji.py parskats.py skirnes.py sablons.html test_peonijas.py cenas.yml download "download (1)"
+          fi
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -23,17 +33,19 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          python -m peonijas | tee zurnals.txt
+          kods=0
+          python -m peonijas 2>&1 | tee zurnals.txt || kods=$?
           { echo '```'; cat zurnals.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $kods
       - name: Saglabāt datubāzi
         run: |
           rm -f zurnals.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data docs
+          git add -A
           git diff --cached --quiet || git commit -m "Cenas $(TZ=Europe/Riga date +%F)"
           git pull --rebase
           git push
-      - name: Ziņot, ja neizdevās obligātais veikals vai visi
+      - name: Ziņot par kļūdu
         if: steps.cenas.outcome == 'failure'
         run: exit 1
