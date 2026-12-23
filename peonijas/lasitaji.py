@@ -41,6 +41,7 @@ class Prece:
     cena: float
     pieejamiba: str = "nezināma"   # ir | pasūtāma | nav | nezināma
     variants: str = ""
+    atlikums: int | None = None    # stādu skaits, ja veikals to rāda
 
 
 class Klients:
@@ -301,20 +302,22 @@ def nolasit(cfg: dict, kl) -> tuple[list[Prece], str]:
     raise pirma
 
 
-def pieejamiba_no_lapas(html: str, etikete: str) -> str:
-    """Pieejamība no preces lapas lauka `etikete`; blakus preču uzrakstus neņem vērā."""
+def pieejamiba_no_lapas(html: str, etikete: str) -> tuple[str, int | None]:
+    """(pieejamība, atlikums) no preces lapas lauka `etikete`; blakus preču uzrakstus neņem vērā."""
     soup = BeautifulSoup(html, "lxml")
     for t in soup(["script", "style"]):
         t.decompose()
     m = re.search(re.escape(etikete) + r"\s*:?\s*(.{1,40})", re.sub(r"\s+", " ", soup.get_text(" ")), re.I)
     if not m:
-        return "nezināma"
+        return "nezināma", None
     v = m.group(1)
+    if n := re.match(r"(\d{1,5})\b(?!\s*(?:cm|[.,]\d))", v):
+        return ("ir", int(n.group(1))) if int(n.group(1)) else ("nav", 0)
     if NAV.search(v):
-        return "nav"
+        return "nav", None
     if PASUT.search(v):
-        return "pasūtāma"
-    return "ir" if re.search(r"\bir\b|pieejam|noliktav", v, re.I) else "nezināma"
+        return "pasūtāma", None
+    return ("ir" if re.search(r"\bir\b|pieejam|noliktav", v, re.I) else "nezināma"), None
 
 
 def precizet(preces: list[Prece], cfg: dict, kl):
@@ -327,7 +330,7 @@ def precizet(preces: list[Prece], cfg: dict, kl):
         if atteikts or "#" in p.url:
             continue
         try:
-            p.pieejamiba = pieejamiba_no_lapas(kl.get(p.url), cfg["detalas"])
+            p.pieejamiba, p.atlikums = pieejamiba_no_lapas(kl.get(p.url), cfg["detalas"])
         except Kluda as e:
             atteikts = "HTTP 404" not in str(e)
 

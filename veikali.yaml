@@ -91,6 +91,8 @@ peonijustadi:
   lapas: ["http://www.peonijustadi.lv/"]
   seko: 'peonij'
   prece: 'peonij[^?#]*$|product_id=\d+'
+  detalas: Pieejamais skaits gab.   # preces lapā ir stādu atlikums vai "Izpārdots"
+  laiks: 900
 
 daugmale:
   nosaukums: Daugmales peonijas

@@ -239,3 +239,16 @@ def test_peonynursery():
     p = nolasit(V, Viltus({u: "<ul>" + w("albert-crousse", "Albert Crousse", "<del>€ 12.00</del> <ins>€ 8.00</ins>", "instock") + w("aura", "Aura", "€ 18.00", "outofstock") + "</ul>",
                            u + "page/2/": "<ul>" + w("sara", "Sara Bernhardt (Lemoine, 1906)", "€ 8.00", "instock") + w("rubin", "Rubin", "€ 8.00", "instock") + "</ul>"}))[0]
     assert [(x.nosaukums, x.cena, x.pieejamiba) for x in p] == [("Albert Crousse", 8, "ir"), ("Aura", 18, "nav"), ("Sara Bernhardt (Lemoine, 1906)", 8, "ir"), ("Rubin", 8, "ir")]
+
+
+def test_atlikums(tmp_path):
+    u = "http://www.peonijustadi.lv/"
+    q = "http://peonijustadi.lv/index.php?route=product/product&product_id="
+    k = lambda i, n: f'<li><a href="{q}{i}">Peonija \'{n}\'</a><p>4.00€ <span class="price-old">9.00€</span></p></li>'
+    l = lambda v: f"<h1>X</h1><p>4.00€</p><ul><li>Pieejamais skaits gab.: {v}</li><li>Augstums: 100 cm</li></ul><h2>Līdzīgas</h2>Izpārdots"
+    kl = Viltus({u: "<ul>" + k(90, "Coral Charm") + k(91, "Lorelei") + k(92, "Sorbet") + k(93, "Joker") + "</ul>",
+                 q + "90": l("11"), q + "91": l("Izpārdots"), q + "92": l("0"), q + "93": "<h1>X</h1>"})
+    assert main(["peonijustadi"], kl, tmp_path, "2027-01-04") == 0
+    db = sqlite3.connect(tmp_path / "data/peonijas.db")
+    assert db.execute("SELECT skirne, cena, pieejamiba, atlikums FROM cenu_vesture ORDER BY skirne").fetchall() == [
+        ("Coral Charm", 4, "ir", 11), ("Joker", 4, "nezināma", None), ("Lorelei", 4, "nav", None), ("Sorbet", 4, "nav", 0)]

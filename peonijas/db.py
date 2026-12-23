@@ -17,9 +17,13 @@ CREATE INDEX IF NOT EXISTS cenas_p ON cenas(piedavajums, no);
 CREATE TABLE IF NOT EXISTS parbaudes(
   veikals TEXT NOT NULL, datums TEXT NOT NULL, statuss TEXT NOT NULL, preces INTEGER NOT NULL,
   piezime TEXT NOT NULL DEFAULT '', PRIMARY KEY(veikals, datums));
-CREATE VIEW IF NOT EXISTS cenu_vesture AS
+"""
+SKATS = """
+DROP VIEW IF EXISTS cenu_vesture;
+CREATE VIEW cenu_vesture AS
   SELECT s.nosaukums AS skirne, p.veikals, c.no, c.lidz, c.cena, p.skaits,
-         round(c.cena / p.skaits, 2) AS cena_par_gab, c.pieejamiba, p.nosaukums_veikala, p.url
+         round(c.cena / p.skaits, 2) AS cena_par_gab, c.pieejamiba, p.nosaukums_veikala,
+         CASE WHEN c.id = (SELECT max(id) FROM cenas WHERE piedavajums = p.id) THEN p.atlikums END AS atlikums, p.url
   FROM cenas c JOIN piedavajumi p ON p.id = c.piedavajums JOIN skirnes s ON s.atslega = p.skirne
   ORDER BY s.nosaukums, p.veikals, c.no;
 """
@@ -29,6 +33,9 @@ def atvert(cels) -> sqlite3.Connection:
     db = sqlite3.connect(cels)
     db.row_factory = sqlite3.Row
     db.executescript(SHEMA)
+    if "atlikums" not in [r[1] for r in db.execute("PRAGMA table_info(piedavajumi)")]:
+        db.execute("ALTER TABLE piedavajumi ADD COLUMN atlikums INTEGER")   # pēdējais zināmais stādu skaits
+    db.executescript(SKATS)
     # 1. versijā izlabota cenu nolasīšana (Loukykvět, DutchGrown), tāpēc pirmās dienas
     # kļūdainos datus izmet un savāc no jauna, lai vēsturē nerastos neīsti lēcieni.
     if db.execute("PRAGMA user_version").fetchone()[0] < 1:
@@ -48,15 +55,16 @@ def atvert(cels) -> sqlite3.Connection:
 
 
 def saglabat(db, veikals, datums, ieraksti, statuss="ok", piezime=""):
-    """ieraksti: [(kods, url, nosaukums_veikalā, šķirnes atslēga, šķirne, skaits, cena, pieejamība)]"""
+    """ieraksti: [(kods, url, nosaukums_veikalā, šķirnes atslēga, šķirne, skaits, cena, pieejamība, atlikums)]"""
     ieprieks = db.execute("SELECT max(datums) FROM parbaudes WHERE veikals=? AND statuss='ok' AND datums<?",
                           (veikals, datums)).fetchone()[0]
     with db:
-        for kods, url, nos, atsl, skirne, sk, cena, pieej in ieraksti:
+        for kods, url, nos, atsl, skirne, sk, cena, pieej, *atl in ieraksti:
             db.execute("INSERT OR IGNORE INTO skirnes VALUES(?,?)", (atsl, skirne))
-            db.execute("""INSERT INTO piedavajumi(veikals,kods,url,nosaukums_veikala,skirne,skaits) VALUES(?,?,?,?,?,?)
+            db.execute("""INSERT INTO piedavajumi(veikals,kods,url,nosaukums_veikala,skirne,skaits,atlikums) VALUES(?,?,?,?,?,?,?)
                 ON CONFLICT(veikals,kods) DO UPDATE SET url=excluded.url, nosaukums_veikala=excluded.nosaukums_veikala,
-                skirne=excluded.skirne, skaits=excluded.skaits""", (veikals, kods, url, nos, atsl, sk))
+                skirne=excluded.skirne, skaits=excluded.skaits, atlikums=excluded.atlikums""",
+                       (veikals, kods, url, nos, atsl, sk, atl[0] if atl else None))
             pid = db.execute("SELECT id FROM piedavajumi WHERE veikals=? AND kods=?", (veikals, kods)).fetchone()[0]
             c = db.execute("SELECT * FROM cenas WHERE piedavajums=? ORDER BY no DESC, id DESC LIMIT 1", (pid,)).fetchone()
             tas_pats = c and abs(c["cena"] - cena) < 0.005 and c["pieejamiba"] == pieej

@@ -15,7 +15,7 @@ import yaml
 from . import db as D
 from . import parskats
 from .lasitaji import BEZ_CENAS, Klients, Kluda, _norm, no_failiem, nolasit
-from .skirnes import Sinonimi, lidzigas, skaits, skirne
+from .skirnes import Sinonimi, atslega, lidzigas, skaits, skirne
 
 SAKNE = Path(__file__).resolve().parent.parent
 
@@ -30,7 +30,7 @@ def sagatavot(preces, sin):
             continue
         redz.add(kods)
         a, n = sin(s)
-        out.append((kods, p.url, p.nosaukums, a, n, skaits(f"{p.nosaukums} {p.variants}"), p.cena, p.pieejamiba))
+        out.append((kods, p.url, p.nosaukums, a, n, skaits(f"{p.nosaukums} {p.variants}"), p.cena, p.pieejamiba, p.atlikums))
     return out, izlaisti
 
 
@@ -109,7 +109,8 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
         w = csv.writer(f, delimiter=";")
         w.writerow(["skirne_1", "skirne_2", "lidziba"])
         w.writerows(lidzigas(dict(tuple(r) for r in db.execute("SELECT * FROM skirnes"))))
-    parskats.uzrakstit(db, aktivie, sakne / "docs" / "index.html")
+    parskats.uzrakstit(db, aktivie, sakne / "docs" / "index.html",
+                       {k: atslega(n) for k, n in sin.karte.items() if atslega(n) != k})
     db.close()
     if trukst:
         print("Neizdevās: " + ", ".join(trukst))

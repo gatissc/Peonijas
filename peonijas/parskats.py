@@ -22,8 +22,8 @@ def dati(db, veikali: dict) -> dict:
             continue
         for i, x in enumerate(v):
             x.append(saistits(r["veikals"], v[i - 1][1], x[0]) if i else 0)
-        skirnes.setdefault(r["skirne"], {"n": r["sn"], "p": []})["p"].append(
-            {"v": r["veikals"], "u": r["url"], "t": r["nosaukums_veikala"], "q": r["skaits"],
+        skirnes.setdefault(r["skirne"], {"k": r["skirne"], "n": r["sn"], "p": []})["p"].append(
+            {"v": r["veikals"], "u": r["url"], "t": r["nosaukums_veikala"], "q": r["skaits"], "a": r["atlikums"],
              "akt": v[-1][1] == pedeja.get(r["veikals"]), "h": v})
     st = []
     for kods, cfg in veikali.items():
@@ -34,6 +34,7 @@ def dati(db, veikali: dict) -> dict:
     return {"veikali": st, "skirnes": sorted(skirnes.values(), key=lambda s: s["n"].lower())}
 
 
-def uzrakstit(db, veikali, cels: Path):
-    j = json.dumps(dati(db, veikali), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+def uzrakstit(db, veikali, cels: Path, sinonimi: dict | None = None):
+    """sinonimi: {varianta atslēga: pareizā atslēga}, lai lapā saglabātās atzīmes nepazustu."""
+    j = json.dumps({**dati(db, veikali), "sin": sinonimi or {}}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     cels.write_text(SABLONS.read_text("utf-8").replace("/*DATI*/null", j), "utf-8")
