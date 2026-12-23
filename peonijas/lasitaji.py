@@ -84,6 +84,8 @@ class Klients:
             raise Kluda(f"HTTP {r.status_code}: {url}")
         if "charset" not in r.headers.get("content-type", "").lower():
             r.encoding = r.apparent_encoding
+        m = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.I | re.S)
+        self.pedeja = f"\"{re.sub(r'\s+', ' ', m.group(1)).strip()[:80] if m else 'bez virsraksta'}\", {len(r.text) // 1024} KB"
         return r.text
 
 
@@ -98,8 +100,9 @@ def skaitlis(t: str) -> float:
 
 def atrast_cenu(teksts: str) -> float | None:
     teksts = teksts.replace("\xa0", " ")
-    # "7<sup>,59</sup> €" tekstā kļūst par "7 ,59 €"
-    teksts = re.sub(r"(?<=\d)\s+(?=[.,]\d{2}(?!\d))", "", teksts)
+    # Centi mēdz būt atsevišķā elementā: "€7,<sup>59</sup>" tekstā kļūst par "€7, 59"
+    teksts = re.sub(r"(€\s*\d{1,4})\s*([.,])\s*(\d{2})(?!\d)", r"\1\2\3", teksts)
+    teksts = re.sub(r"(?<!\d)(\d{1,4})\s*([.,])\s*(\d{2})(?=\s*€)", r"\1\2\3", teksts)
     m = CENA.search(teksts)
     if not m:
         return None
@@ -226,8 +229,10 @@ def no_failiem(cfg: dict, faili) -> list[Prece]:
     """Lapas, ko lietotājs pats saglabājis pārlūkā."""
     out = {}
     for f in sorted(faili):
-        for p in no_html(f.read_bytes().decode("utf-8", "replace"), cfg["lapas"][0], cfg["prece"]):
-            out.setdefault(_norm(p.url, p.url)[0], p)
+        # Automātiski sūtītā failā ir vairākas lapas, katra aiz savas atzīmes.
+        for lapa in re.split(r"<!--LAPA [^>]*-->", f.read_bytes().decode("utf-8", "replace")):
+            for p in no_html(lapa, cfg["lapas"][0], cfg["prece"]) if lapa.strip() else []:
+                out.setdefault(_norm(p.url, p.url)[0], p)
     return list(out.values())
 
 

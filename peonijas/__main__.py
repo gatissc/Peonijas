@@ -3,6 +3,7 @@ python -m peonijas zalumnica  - tikai vienu
 python -m peonijas --izmegini zalumnica - parāda nolasīto, neko nesaglabā"""
 import argparse
 import csv
+import os
 import sys
 import time
 from datetime import datetime
@@ -49,6 +50,10 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
         (sakne / m).mkdir(exist_ok=True)
     db = None if a.izmegini else D.atvert(sakne / "data" / "peonijas.db")
     ok, trukst, manuali = 0, [], 0
+    # Kad lapas atsūta lietotāja dators, pārējos veikalus otrreiz neapgrūtina.
+    atsutiti = [k for k in aktivie if any((sakne / "manuali" / k).glob("auto-*.html"))]
+    if os.environ.get("GITHUB_EVENT_NAME") == "push" and atsutiti and not a.veikali:
+        a.veikali = atsutiti
     for kods in a.veikali or aktivie:
         faili = [f for f in (sakne / "manuali" / kods).glob("*") if f.suffix.lower() in (".html", ".htm")]
         if visi[kods].get("manuali") and not faili:
@@ -62,7 +67,7 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
             ier, izl = sagatavot(preces, sin)
             statuss = "ok" if ier or piezime else "kļūda"
             if statuss != "ok":
-                piezime = "Lapa atvērās, bet preces neatrada - iespējams, mainījies izkārtojums"
+                piezime = f"Lapa atvērās, bet preces neatrada. Atbilde: {getattr(kl, 'pedeja', '?')}"
         except Kluda as e:
             ier, izl, statuss, piezime = [], [], "kļūda", str(e)
         except Exception as e:  # viens salūzis veikals nedrīkst apturēt pārējos

@@ -64,7 +64,7 @@ def test_atslega_skaits():
 
 
 @pytest.mark.parametrize("t,c", [("29,50 €", 29.5), ("€18.00", 18), ("20.00€ 15.00€", 20), ("1.234,50 €", 1234.5),
-                                 ("€7,69 Vairāk no €5,39", 7.69), ("70x40cm", None), ("€\xa011,97", 11.97), ("€7 ,59", 7.59), ("13 ,09 €", 13.09)])
+                                 ("€7,69 Vairāk no €5,39", 7.69), ("70x40cm", None), ("€\xa011,97", 11.97), ("€7 ,59", 7.59), ("€7, 59 Sākot no €5, 29 gabalā", 7.59), ("€ 7 , 59", 7.59), ("€1.234,50", 1234.5), ("€18 10 gab", 18), ("13 ,09 €", 13.09)])
 def test_cena(t, c):
     assert atrast_cenu(t) == c
 
@@ -174,3 +174,14 @@ def test_varianti():
     kl = Viltus({"https://v.lv/b": '<li><a href="/item/1/">`Virgilius`</a> €8.00</li>'})
     cfg = {"tips": "html", "lapas": ["https://v.lv/a"], "varianti": ["https://v.lv/b"], "prece": "/item/"}
     assert len(nolasit(cfg, kl)[0]) == 1
+
+
+def test_datora_atsutits(tmp_path, monkeypatch):
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
+    m = tmp_path / "manuali/dutchbulbs"; m.mkdir(parents=True)
+    l = lambda n, c: f'<!--LAPA https://dutch-bulbs.com/x/--><!DOCTYPE html><html><body><li><a href="/product-peony-{n}/">Peony {n}</a> €{c} In stock</li></body></html>\n'
+    (m / "auto-20270104-100000.html").write_text(l("bartzella", "16,22") + l("sorbet", "8,42") + l("bartzella", "16,22"), "utf-8")
+    kl = Viltus({})
+    assert main([], kl, tmp_path, "2027-01-04") == 0 and not kl.urls
+    db = sqlite3.connect(tmp_path / "data/peonijas.db")
+    assert sorted(x[0] for x in db.execute("SELECT cena FROM cenas")) == [8.42, 16.22]
