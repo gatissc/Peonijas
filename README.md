@@ -20,7 +20,7 @@ Reizi nedēļā (pirmdienas rītā) nolasa peoniju cenas veikalos no `veikali.ya
 Šie veikali atsakās apkalpot automātiskus apmeklējumus, tāpēc lapu saglabā pats:
 
 1. Atver pārlūkā <https://dutch-bulbs.com/peonies/> vai <https://www.eurohosta.com/perennials/peonies>.
-2. Ctrl+S, veids **Webpage, HTML Only**. Ja preces ir vairākās lapās, saglabā katru ar citu nosaukumu.
+2. Ctrl+S, veids **Webpage, HTML Only**. Ja preces ir vairākās lapās, saglabā katru ar citu nosaukumu. Dutch-Bulbs kārto pārdodamās preces pirmajās 4 lapās.
 3. GitHub mapē `manuali/dutchbulbs` vai `manuali/eurohosta` izvēlies **Add file → Upload files** un ievelc failus.
 
 Pārbaude sākas pati, un pēc ielasīšanas faili tiek izdzēsti. Par datumu pieņem augšupielādes dienu.

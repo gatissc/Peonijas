@@ -27,6 +27,9 @@ IR = re.compile(r"ir noliktavā|pieejams|in stock|instock|vorrätig|last \d+ pcs
 TUKSS = re.compile(r"nav produktu|nav preču|no products", re.I)
 
 
+BEZ_CENAS = set()   # preču saites bez cenas, tikai žurnālam
+
+
 class Kluda(Exception):
     pass
 
@@ -44,7 +47,7 @@ class Klients:
     def __init__(self, pauze=PAUZE):
         self.s = requests.Session()
         self.s.headers.update({"User-Agent": AGENTS, "Accept-Language": "lv,en;q=0.8"})
-        self.pauze, self.robots = pauze, {}
+        self.pauze, self.robots, self.termins = pauze, {}, None
 
     def _atlauts(self, url):
         u = urlsplit(url)
@@ -62,6 +65,8 @@ class Klients:
     def get(self, url) -> str:
         if not self._atlauts(url):
             raise Kluda(f"robots.txt neatļauj: {url}")
+        if self.termins and time.time() > self.termins:
+            raise Kluda("veikals atbild pārāk lēni, pārtraukts pēc 5 minūtēm")
         r = None
         for meginajums in range(3):
             time.sleep(self.pauze * (1 + 4 * meginajums))
@@ -92,7 +97,10 @@ def skaitlis(t: str) -> float:
 
 
 def atrast_cenu(teksts: str) -> float | None:
-    m = CENA.search(teksts.replace("\xa0", " "))
+    teksts = teksts.replace("\xa0", " ")
+    # "7<sup>,59</sup> €" tekstā kļūst par "7 ,59 €"
+    teksts = re.sub(r"(?<=\d)\s+(?=[.,]\d{2}(?!\d))", "", teksts)
+    m = CENA.search(teksts)
     if not m:
         return None
     v = skaitlis(m.group(1) or m.group(2))
@@ -108,6 +116,10 @@ def pieejamiba(teksts: str) -> str:
 
 def _norm(baze, href):
     u = urldefrag(urljoin(baze, href.strip()))[0]
+    # Viena prece mēdz būt sasniedzama caur vairākām kategorijām.
+    u = re.sub(r"/collections/[^/]+(?=/products/)", "", u)
+    if "product_id=" in u:
+        u = re.sub(r"(?<=[?&])path=[^&]*&", "", u)
     return re.sub(r"^https?://(www\.)?", "", u).rstrip("/"), u
 
 
@@ -123,7 +135,11 @@ def _nosaukums(saites, kartite):
     for grupa in (virsraksti, teksti, titli, alti):
         labie = [t for t in grupa if ok(t) and len(t) < 160]
         if labie:
-            return max(labie, key=len)
+            nos = max(labie, key=len)
+            if re.search(r"(?:\.\.\.|…)$", nos):   # veikals nosaukumu apcirtis; pilnais mēdz būt pie attēla
+                sak = nos.rstrip(".… ")
+                nos = next((t for t in titli + alti if t.startswith(sak) and not t.endswith(("...", "…"))), nos)
+            return nos
     return None
 
 
@@ -143,7 +159,7 @@ def no_html(html: str, url: str, prece_rx: str) -> list[Prece]:
             grupas.setdefault(k, []).append(a)
             pilnie.setdefault(k, pilns)
             a["data-prece"] = k
-    preces = []
+    preces, atr = [], set()
     for k, saites in grupas.items():
         for a in saites:
             mezgls, atrasta = a, None
@@ -168,10 +184,51 @@ def no_html(html: str, url: str, prece_rx: str) -> list[Prece]:
                 teksts = karte.get_text(" ", strip=True)
                 klases = " ".join(karte.get("class", []))
                 klases = klases.replace("outofstock", "out of stock")
+                atr.add(k)
                 preces.append(Prece(nos, pilnie[k], atrast_cenu(atrasta.get_text(" ", strip=True)),
                                     pieejamiba(teksts + " " + klases)))
                 break
+    BEZ_CENAS.update(set(grupas) - atr)
     return preces
+
+
+def no_virsrakstiem(html: str, url: str) -> list[Prece]:
+    """Sarakstiem bez preču saitēm: kartīte ir virsraksts ar cenu tuvumā."""
+    soup = BeautifulSoup(html, "lxml")
+    for t in soup(["script", "style", "noscript", "template", "del", "s", "strike"]):
+        t.decompose()
+    baze, out = url.split("?")[0], {}
+    h_rx = re.compile(r"^h[1-6]$")
+    for h in soup.find_all(h_rx):
+        nos = h.get_text(" ", strip=True)
+        karte = h
+        while (karte.parent is not None and karte.parent.name not in ("body", "html", "[document]")
+               and len(karte.parent.find_all(h_rx, limit=6)) < 6
+               and all(x is h or x.get_text(" ", strip=True) in ("", nos) or atrast_cenu(x.get_text(" ", strip=True))
+                       for x in karte.parent.find_all(h_rx))):
+            karte = karte.parent
+        teksts = karte.get_text(" ", strip=True)
+        # Cenu meklē aiz virsraksta, lai neķertu ciparus nosaukumā.
+        cena = atrast_cenu(teksts.split(nos, 1)[-1]) if nos else None
+        if not nos or cena is None:
+            continue
+        m = re.search(r"""["'(]((?:https?://[^"'()\s]+)?/[^"'()\s]*prece/[a-z0-9-]+)""", str(karte))
+        img = karte.find("img", src=True)
+        slug = re.sub(r"[^a-z0-9]+", "-", (urlsplit(img["src"]).path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+                                           if img else nos).lower()).strip("-")
+        sk = re.search(r"(\d+)\s*gab", nos)
+        kods = urljoin(url, m.group(1)) if m else f"{baze}#{slug}-{sk.group(1) if sk else 1}"
+        out.setdefault(kods, Prece(nos, kods, cena, pieejamiba(teksts)))
+    return list(out.values())
+
+
+def no_failiem(cfg: dict, faili) -> list[Prece]:
+    """Lapas, ko lietotājs pats saglabājis pārlūkā."""
+    out = {}
+    for f in sorted(faili):
+        for p in no_html(f.read_bytes().decode("utf-8", "replace"), cfg["lapas"][0], cfg["prece"]):
+            out.setdefault(_norm(p.url, p.url)[0], p)
+    return list(out.values())
 
 
 def no_shopify(teksts: str, veikals_url: str) -> list[Prece]:
@@ -180,8 +237,12 @@ def no_shopify(teksts: str, veikals_url: str) -> list[Prece]:
         varianti = [v for v in p.get("variants", []) if float(v.get("price") or 0) > 0]
         if not varianti:
             continue
-        # Cena "no": lētākais variants, tāpat kā to rāda veikals.
-        v = min(varianti, key=lambda v: float(v["price"]))
+        # "6 roots" variantam cena mēdz būt norādīta par vienu sakni, tāpēc ņem mazāko
+        # iepakojumu, nevis zemāko cenu.
+        def gab(v):
+            m = re.search(r"\d+", v.get("title") or "")
+            return int(m.group()) if m else 1
+        v = min(varianti, key=lambda v: (gab(v), float(v["price"])))
         vt = "" if v.get("title") in (None, "Default Title") else v["title"]
         u = urlsplit(veikals_url)
         out.append(Prece(p["title"], f"{u.scheme}://{u.netloc}/products/{p['handle']}", float(v["price"]),
@@ -214,6 +275,16 @@ def _lapa_n(baze, sablons, n):
 
 
 def nolasit(cfg: dict, kl) -> tuple[list[Prece], str]:
+    pirma = None
+    for lapa in [None, *cfg.get("varianti", [])]:
+        try:
+            return _nolasit(cfg if lapa is None else {**cfg, "lapas": [lapa]}, kl)
+        except Kluda as e:
+            pirma = pirma or e
+    raise pirma
+
+
+def _nolasit(cfg: dict, kl) -> tuple[list[Prece], str]:
     """Atgriež (preces, piezīme). Kļūda jebkurā lapā nozīmē nepilnu veikalu -> izņēmums."""
     if cfg["tips"] == "teksts":
         out = []
@@ -249,8 +320,8 @@ def nolasit(cfg: dict, kl) -> tuple[list[Prece], str]:
                 raise
             tuksa = tuksa or bool(TUKSS.search(html))
             jaunas = 0
-            for p in no_html(html, u, cfg["prece"]):
-                k = _norm(u, p.url)[0]
+            for p in no_html(html, u, cfg["prece"]) or (no_virsrakstiem(html, u) if cfg.get("virsraksti") else []):
+                k = p.url if "#" in p.url else _norm(u, p.url)[0]
                 if k not in preces:
                     preces[k] = p
                     jaunas += 1
@@ -263,4 +334,7 @@ def nolasit(cfg: dict, kl) -> tuple[list[Prece], str]:
                         rinda.append(pilns)
             if not cfg.get("nakama") or not jaunas:
                 break
+    if cfg.get("sezona"):   # atstāj tikai jaunākās sezonas piedāvājumu
+        gadi = {k: int(m.group(1)) for k in preces if (m := re.search(cfg["sezona"], k))}
+        preces = {k: p for k, p in preces.items() if gadi.get(k, 0) == max(gadi.values(), default=0)}
     return list(preces.values()), "Veikalā pašlaik nav preču" if tuksa and not preces else ""

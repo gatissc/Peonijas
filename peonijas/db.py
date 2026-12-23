@@ -29,6 +29,13 @@ def atvert(cels) -> sqlite3.Connection:
     db = sqlite3.connect(cels)
     db.row_factory = sqlite3.Row
     db.executescript(SHEMA)
+    # 1. versijā izlabota cenu nolasīšana (Loukykvět, DutchGrown), tāpēc pirmās dienas
+    # kļūdainos datus izmet un savāc no jauna, lai vēsturē nerastos neīsti lēcieni.
+    if db.execute("PRAGMA user_version").fetchone()[0] < 1:
+        with db:
+            for t in ("cenas", "piedavajumi", "skirnes", "parbaudes"):
+                db.execute(f"DELETE FROM {t}")
+        db.execute("PRAGMA user_version = 1")
     return db
 
 

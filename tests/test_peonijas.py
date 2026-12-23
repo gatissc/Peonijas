@@ -37,6 +37,15 @@ from peonijas.skirnes import atslega, lidzigas, skaits, skirne
     ("Peonija Coral Charm, Loukykvět", "Coral Charm"),
     ("Callie's Memory", "Callie's Memory"),
     ("Immaculée", "Immaculée"),
+    # Kļūdas, ko atklāja pirmā īstā palaišana
+    ("PEPPERMINT- Nicholls/Wild & Son", "Peppermint"),
+    ("BOWL OF CREAM -Klehm", "Bowl of Cream"),
+    ("MRS. EDWARD HARDING", "Mrs. Edward Harding"),
+    ("Peonija pienziedu Mons. Jules Elie/Paeonia lactiflora/", "Mons. Jules Elie"),
+    ("P. off. ‚Rosea Plena‘", "Rosea Plena"),
+    ("Chinese or common garden peony Manhattan P816 /Paeonia lactiflora/", "Manhattan"),
+    ("Bu-Te", "Bu-Te"),
+    ("Unbenannte Rockii-Sämlinge", None),
     ("Mēslojums šķīstošais PEONIJĀM košai ziedēšanai. 300g", None),
     ("Krūmu balsts PUSLOKS 70x40cm augu (peoniju) atbalstīšanai 1gab", None),
     ("Trepītes augu balstīšanai 60cm ZAĻAS 1gab", None),
@@ -55,7 +64,7 @@ def test_atslega_skaits():
 
 
 @pytest.mark.parametrize("t,c", [("29,50 €", 29.5), ("€18.00", 18), ("20.00€ 15.00€", 20), ("1.234,50 €", 1234.5),
-                                 ("€7,69 Vairāk no €5,39", 7.69), ("70x40cm", None), ("€\xa011,97", 11.97)])
+                                 ("€7,69 Vairāk no €5,39", 7.69), ("70x40cm", None), ("€\xa011,97", 11.97), ("€7 ,59", 7.59), ("13 ,09 €", 13.09)])
 def test_cena(t, c):
     assert atrast_cenu(t) == c
 
@@ -83,13 +92,13 @@ def test_html_viss_kartite_saite():
 
 def test_shopify_un_teksts():
     j = json.dumps({"products": [{"title": "Peony Bartzella", "handle": "peony-bartzella", "variants": [
-        {"title": "3 roots", "price": "70.00", "available": False}, {"title": "1 root", "price": "24.90", "available": True}]}]})
+        {"title": "6 roots", "price": "20.00", "available": False}, {"title": "1 root", "price": "24.90", "available": True}]}]})
     p = no_shopify(j, "https://d.eu/collections/peonies")[0]
     assert (p.cena, p.variants, p.pieejamiba, p.url) == (24.9, "1 root", "ir", "https://d.eu/products/peony-bartzella")
     import yaml
     rx = yaml.safe_load(open("veikali.yaml", encoding="utf-8"))["daugmale"]["rinda"]
     t = """<p>· 119 – UNIQUE – Anderson – 1999-M – 80-90 cm € <b>60,00</b> Vidēji agrīna. Border Charm ·
-    64 – BORDER CHARM – Hollingswort – 1984-ML – 50-60 cm € 25,00 Labākā.</p>"""
+    140–150 cm. Callie's Memory 65 – BORDER CHARM – Hollingswort – 1984-ML – 50-60 cm € 25,00 Labākā.</p>"""
     assert [(x.nosaukums, x.cena) for x in no_teksta(t, "https://d.lv/", rx)] == [("UNIQUE", 60), ("BORDER CHARM", 25)]
 
 
@@ -134,9 +143,16 @@ def test_pilna_plusma(tmp_path):
     u = "https://zalumnica.lv/produkti-kategorijas/veikals/stadis/peonijustadi/"
     kl = Viltus({u: '<ul><li><a href="/product/cl/">Peonija Cora Luise</a> €10.00</li><li><a href="/product/b/">Bartzella</a> €20.00</li></ul>'})
     assert main(["zalumnica"], kl, tmp_path, "2026-01-05") == 0
-    assert main(["dutchbulbs"], kl, tmp_path, "2026-01-05") == 1   # obligātais veikals krita
+    assert main(["dutchbulbs"], kl, tmp_path, "2026-01-05") == 0   # gaida saglabātu lapu
+    m = tmp_path / "manuali/dutchbulbs"; m.mkdir(parents=True)
+    (m / "Peonies.html").write_text('''<ol><li><a href="https://dutch-bulbs.com/product-peony-coral-charm/">Peony Coral Charm (Herbaceous)</a>
+      <span class="special-price">€12,97</span><span class="old-price">€19,95</span> In stock</li>
+      <li><a href="/peony-black-star-herbaceus/">Peony Black Star (Herbaceous)</a> €41,97 Out of stock</li></ol>''', "utf-8")
+    assert main(["dutchbulbs"], kl, tmp_path, "2026-01-05") == 0 and not list(m.glob("*.html"))
+    (m / "slikta.html").write_text("<p>Just a moment...</p>")
+    assert main(["dutchbulbs"], kl, tmp_path, "2026-01-05") == 1 and list(m.glob("*.html"))
     db = sqlite3.connect(tmp_path / "data/peonijas.db")
-    assert {x[0] for x in db.execute("SELECT nosaukums FROM skirnes")} == {"Cora Louise", "Bartzella"}
+    assert {x[0] for x in db.execute("SELECT nosaukums FROM skirnes")} == {"Cora Louise", "Bartzella", "Coral Charm", "Black Star"}
     assert "Cora Louise" in (tmp_path / "data/cenu_vesture.csv").read_text("utf-8-sig")
     assert "/*DATI*/" not in (tmp_path / "docs/index.html").read_text("utf-8")
 
@@ -144,3 +160,17 @@ def test_pilna_plusma(tmp_path):
 def test_lidzigas():
     d = {atslega(x): x for x in ["Scrumdiddlyumptious", "Scrumdidleumptious", "Coral Charm", "Coral Supreme"]}
     assert [x[:2] for x in lidzigas(d)] == [("Scrumdiddlyumptious", "Scrumdidleumptious")]
+
+
+def test_bez_saitem():
+    k = lambda n, c, i: f'<div class="col"><div class="card"><a href="/img/{i}.jpg"><img src="/img/{i}.jpg"></a><h1>{n}</h1><p>līdz 17 cm</p><div class="b"><span>{c} €</span><button>Ielikt grozā</button></div></div></div>'
+    html = "<body><h1>Peonijas</h1><div class=row>" + k("Peonijas THE FAWN Peoniju saknes 1gab", "11,50", "fawn") + \
+        k("Peonijas CORAL SUNSET R381. Peoniju gumsaknes 6gab", "57,96", "cs") + k("Peonijas CORAL SUNSET Peoniju gumsaknes stādi 1gab", "12,36", "cs") + "</div></body>"
+    p = nolasit({"tips": "html", "lapas": ["https://d.lv/x"], "prece": "/lv/prece/", "virsraksti": True}, Viltus({"https://d.lv/x": html}))[0]
+    assert [(x.cena, x.url) for x in p] == [(11.5, "https://d.lv/x#fawn-1"), (57.96, "https://d.lv/x#cs-6"), (12.36, "https://d.lv/x#cs-1")]
+
+
+def test_varianti():
+    kl = Viltus({"https://v.lv/b": '<li><a href="/item/1/">`Virgilius`</a> €8.00</li>'})
+    cfg = {"tips": "html", "lapas": ["https://v.lv/a"], "varianti": ["https://v.lv/b"], "prece": "/item/"}
+    assert len(nolasit(cfg, kl)[0]) == 1

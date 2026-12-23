@@ -7,6 +7,7 @@
 #   nakama: kā veidojas 2., 3. ... lapas adrese ({n} = numurs), ja lapu ir vairākas
 #   seko:   papildus apmeklē kategorijas, kuru saites atbilst šai izteiksmei
 #   aktivs: false - veikalu izlaiž
+#   sezona: ja saitē ir gads, ņem tikai jaunāko
 #   varianti: rezerves adreses, ko mēģina, ja `lapas` neatveras
 #   manuali: true - veikals bloķē automātiskus apmeklējumus; datus ņem no lapām,
 #            ko pats saglabā pārlūkā un ieliec mapē manuali/<kods>/ (skat. README)
@@ -74,6 +75,7 @@ ziemciesudarzs:
   # Kategorijas nosaukums mainās katru sezonu, tāpēc to atrod pēc saites.
   lapas: ["http://www.ziemciesudarzs.lv/veikals/item/peoniju-sakneni-piegade-2026-g-rudens/1-peonijas-bartzella-35-pumpuru-sakne/"]
   seko: '/category/[^/]*peon'
+  sezona: 'piegade-(\d{4})'
   prece: '/item/[^/]*peon[^/]*/.+'
 
 peonijustadi:
@@ -90,7 +92,7 @@ daugmale:
   tips: teksts
   # Cenrādis katru gadu ir jaunā lapā - pavasarī pārbaudi adresi.
   lapas: ["https://daugmalespeonijas.lv/wp/?page_id=2516"]
-  rinda: '\d+\s*[–-]\s*(?P<nosaukums>[^–€]{3,50}?)\s+[–-]\s[^€]{5,120}?€\s*(?P<cena>\d+(?:[.,]\d{1,2})?)'
+  rinda: '\d+\s*[–-]\s*(?P<nosaukums>[^–€\d]{3,50}?)\s+[–-]\s[^€]{5,120}?€\s*(?P<cena>\d+(?:[.,]\d{1,2})?)'
 
 dutchgrown:
   nosaukums: DutchGrown
