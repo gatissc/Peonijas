@@ -63,7 +63,7 @@ def test_atslega_skaits():
     assert skaits("Peoniju gumsaknes 6gab") == 6 and skaits("saknenis ar 3–5 pumpuriem (1 gab.)") == 1
 
 
-@pytest.mark.parametrize("t,c", [("29,50 €", 29.5), ("€18.00", 18), ("20.00€ 15.00€", 20), ("1.234,50 €", 1234.5),
+@pytest.mark.parametrize("t,c", [("29,50 €", 29.5), ("€18.00", 18), ("20.00€ 15.00€", 15), ("30,25 € 26,32 € Ielikt grozā", 26.32), ("€11,97 €19,95", 11.97), ("1.234,50 €", 1234.5),
                                  ("€7,69 Vairāk no €5,39", 7.69), ("70x40cm", None), ("€\xa011,97", 11.97), ("€7 ,59", 7.59), ("€7, 59 Sākot no €5, 29 gabalā", 7.59), ("€ 7 , 59", 7.59), ("€1.234,50", 1234.5), ("€18 10 gab", 18), ("13 ,09 €", 13.09)])
 def test_cena(t, c):
     assert atrast_cenu(t) == c
@@ -185,3 +185,12 @@ def test_datora_atsutits(tmp_path, monkeypatch):
     assert main([], kl, tmp_path, "2027-01-04") == 0 and not kl.urls
     db = sqlite3.connect(tmp_path / "data/peonijas.db")
     assert sorted(x[0] for x in db.execute("SELECT cena FROM cenas")) == [8.42, 16.22]
+
+
+def test_pieejamiba_preces_lapa():
+    k = lambda n: f'<div><h1>Peonijas {n}. Peoniju gumi 1gab</h1><b onclick="go(\'/lv/prece/{n.lower()}\')"></b><span>7,71 €</span><button>Ielikt grozā</button></div>'
+    l = lambda v: f'<table><tr><td>Cena</td><td>7,71 €</td></tr></table><button>Ielikt grozā</button><div>Preces pieejamība</div><div>{v}</div><div>Pirkšanas noteikmi</div><h1>Saistītie</h1><p>Plānota pieejamība - 15.10.2027</p>'
+    kl = Viltus({"https://d.lv/x": "<body><div>" + k("AAA") + k("BBB") + k("CCC") + k("DDD") + "</div></body>", "https://d.lv/lv/prece/aaa": l("Šobrīd nav pieejama"),
+                 "https://d.lv/lv/prece/bbb": l("Pēc pasūtījuma"), "https://d.lv/lv/prece/ccc": l("Ir pieejama")})
+    p = nolasit({"tips": "html", "lapas": ["https://d.lv/x"], "prece": "/lv/prece/", "virsraksti": True, "detalas": "Preces pieejamība"}, kl)[0]
+    assert [x.pieejamiba for x in p] == ["nav", "pasūtāma", "ir", "nezināma"]

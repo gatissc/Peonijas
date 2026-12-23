@@ -61,7 +61,7 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
             manuali += 1
             continue
         BEZ_CENAS.clear()
-        kl.termins = time.time() + 300
+        kl.termins = time.time() + visi[kods].get("laiks", 300)
         try:
             preces, piezime = (no_failiem(visi[kods], faili), "") if faili else nolasit(visi[kods], kl)
             ier, izl = sagatavot(preces, sin)

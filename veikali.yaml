@@ -8,6 +8,8 @@
 #   seko:   papildus apmeklē kategorijas, kuru saites atbilst šai izteiksmei
 #   aktivs: false - veikalu izlaiž
 #   sezona: ja saitē ir gads, ņem tikai jaunāko
+#   detalas: lauks preces lapā, kurā rakstīta pieejamība
+#   laiks: cik sekundes veikalam atvēl (parasti 300)
 #   varianti: rezerves adreses, ko mēģina, ja `lapas` neatveras
 #   manuali: true - veikals bloķē automātiskus apmeklējumus; datus ņem no lapām,
 #            ko pats saglabā pārlūkā un ieliec mapē manuali/<kods>/ (skat. README)
@@ -36,6 +38,8 @@ darzaabc:
   tips: html
   lapas: ["https://www.darzaabc.lv/lv/preces/peonijas-peoniju-gumi"]
   prece: '/lv/prece/[^/?#]+/?$'
+  detalas: Preces pieejamība   # sarakstā izpārdotās neatšķiras, tāpēc skatās preces lapā
+  laiks: 1200
   virsraksti: true   # precēm sarakstā nav saišu, tās atrod pēc virsraksta un cenas
   nakama: "?page={n}"
 

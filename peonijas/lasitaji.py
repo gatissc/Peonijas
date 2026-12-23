@@ -66,7 +66,7 @@ class Klients:
         if not self._atlauts(url):
             raise Kluda(f"robots.txt neatļauj: {url}")
         if self.termins and time.time() > self.termins:
-            raise Kluda("veikals atbild pārāk lēni, pārtraukts pēc 5 minūtēm")
+            raise Kluda("veikals atbild pārāk lēni, pārtraukts")
         r = None
         for meginajums in range(3):
             time.sleep(self.pauze * (1 + 4 * meginajums))
@@ -107,6 +107,10 @@ def atrast_cenu(teksts: str) -> float | None:
     if not m:
         return None
     v = skaitlis(m.group(1) or m.group(2))
+    # "30,25 € 26,32 €": divas cenas līdzās nozīmē veco un akcijas cenu.
+    m2 = CENA.match(teksts, m.end() + len(teksts[m.end():]) - len(teksts[m.end():].lstrip()))
+    if m2 and 0 < (v2 := skaitlis(m2.group(1) or m2.group(2))) < v:
+        v = v2
     return v if v > 0 else None
 
 
@@ -289,6 +293,37 @@ def nolasit(cfg: dict, kl) -> tuple[list[Prece], str]:
     raise pirma
 
 
+def pieejamiba_no_lapas(html: str, etikete: str) -> str:
+    """Pieejamība no preces lapas lauka `etikete`; blakus preču uzrakstus neņem vērā."""
+    soup = BeautifulSoup(html, "lxml")
+    for t in soup(["script", "style"]):
+        t.decompose()
+    m = re.search(re.escape(etikete) + r"\s*:?\s*(.{1,40})", re.sub(r"\s+", " ", soup.get_text(" ")), re.I)
+    if not m:
+        return "nezināma"
+    v = m.group(1)
+    if NAV.search(v):
+        return "nav"
+    if PASUT.search(v):
+        return "pasūtāma"
+    return "ir" if re.search(r"\bir\b|pieejam|noliktav", v, re.I) else "nezināma"
+
+
+def precizet(preces: list[Prece], cfg: dict, kl):
+    """Kur sarakstā pieejamība nav redzama, to paskatās katras preces lapā."""
+    atteikts = False
+    for p in preces:
+        if p.pieejamiba in ("nav", "pasūtāma"):
+            continue
+        p.pieejamiba = "nezināma"   # poga "Ielikt grozā" vien neko nepierāda
+        if atteikts or "#" in p.url:
+            continue
+        try:
+            p.pieejamiba = pieejamiba_no_lapas(kl.get(p.url), cfg["detalas"])
+        except Kluda as e:
+            atteikts = "HTTP 404" not in str(e)
+
+
 def _nolasit(cfg: dict, kl) -> tuple[list[Prece], str]:
     """Atgriež (preces, piezīme). Kļūda jebkurā lapā nozīmē nepilnu veikalu -> izņēmums."""
     if cfg["tips"] == "teksts":
@@ -342,4 +377,6 @@ def _nolasit(cfg: dict, kl) -> tuple[list[Prece], str]:
     if cfg.get("sezona"):   # atstāj tikai jaunākās sezonas piedāvājumu
         gadi = {k: int(m.group(1)) for k in preces if (m := re.search(cfg["sezona"], k))}
         preces = {k: p for k, p in preces.items() if gadi.get(k, 0) == max(gadi.values(), default=0)}
+    if cfg.get("detalas"):
+        precizet(list(preces.values()), cfg, kl)
     return list(preces.values()), "Veikalā pašlaik nav preču" if tuksa and not preces else ""
