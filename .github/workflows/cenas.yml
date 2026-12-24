@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "23 4 * * 1"   # pirmdienās 04:23 UTC (Rīgā 6:23 ziemā, 7:23 vasarā)
   workflow_dispatch:
+    inputs:
+      lapas:
+        description: Aizpilda rezultātu lapa (Dutch-Bulbs, Eurohosta). Atstāj tukšu.
+        required: false
+        type: string
   push:
     paths: ["manuali/**", "atjauninajums.zip"]   # saglabāta veikala lapa vai koda atjauninājums
 permissions:
@@ -15,6 +20,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main   # vienmēr jaunākais, arī ja darbs gaidījis rindā
       - name: Uzstādīt atjauninājumu, ja tāds augšupielādēts
         run: |
           if [ -f atjauninajums.zip ]; then
@@ -31,6 +38,8 @@ jobs:
       - name: Pārbaudīt veikalus
         id: cenas
         continue-on-error: true
+        env:
+          PEONIJAS_LAPAS: ${{ inputs.lapas }}
         run: |
           set -o pipefail
           kods=0
