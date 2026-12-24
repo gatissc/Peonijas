@@ -259,3 +259,16 @@ def test_no_parluka(tmp_path, monkeypatch):
     assert db.execute("SELECT veikals, skirne, cena, pieejamiba FROM cenu_vesture").fetchall() == [("eurohosta", "Coral Charm", 7.49, "ir"), ("eurohosta", "Vogue", 10.49, "nezināma")]
     monkeypatch.setenv("PEONIJAS_LAPAS", "{nav json")
     assert main([], kl, tmp_path, "2027-01-04") == 1
+
+
+def test_piedavajumi_bez_cenam_tiek_izdzesti(tmp_path):
+    db = D.atvert(tmp_path / "y.db")
+    db.execute("INSERT INTO skirnes VALUES('a','A')")
+    for i, k in enumerate("xy", 1):
+        db.execute("INSERT INTO piedavajumi(id,veikals,kods,url,nosaukums_veikala,skirne) VALUES(?,'peonita',?,'u','A','a')", (i, k))
+    db.execute("INSERT INTO cenas(piedavajums,cena,pieejamiba,no,lidz) VALUES(1,9,'ir','2026-12-23','2026-12-24')")
+    db.execute("PRAGMA user_version = 3")
+    db.commit()
+    db.close()
+    db = D.atvert(tmp_path / "y.db")
+    assert [r[0] for r in db.execute("SELECT id FROM piedavajumi")] == [1]

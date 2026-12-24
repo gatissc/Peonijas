@@ -51,6 +51,10 @@ def atvert(cels) -> sqlite3.Connection:
         with db:
             db.execute("DELETE FROM cenas WHERE cena < 5 AND pieejamiba='nav' AND piedavajums IN (SELECT id FROM piedavajumi WHERE veikals='peonita')")
         db.execute("PRAGMA user_version = 3")
+    if db.execute("PRAGMA user_version").fetchone()[0] < 4:   # piedāvājumi, kam 3. solī izdzēsta vienīgā cena
+        with db:
+            db.execute("DELETE FROM piedavajumi WHERE id NOT IN (SELECT piedavajums FROM cenas)")
+        db.execute("PRAGMA user_version = 4")
     return db
 
 
