@@ -7,6 +7,7 @@
 #   nakama: kā veidojas 2., 3. ... lapas adrese ({n} = numurs), ja lapu ir vairākas
 #   seko:   papildus apmeklē kategorijas, kuru saites atbilst šai izteiksmei
 #   aktivs: false - veikalu izlaiž
+#   parluka_lapas: ko lietotājs atver pārlūkā un nodod ar grāmatzīmi (poga rezultātu lapā)
 #   sezona: ja saitē ir gads, ņem tikai jaunāko
 #   detalas: lauks preces lapā, kurā rakstīta pieejamība
 #   laiks: cik sekundes veikalam atvēl (parasti 300)
@@ -24,6 +25,7 @@ dutchbulbs:
   tips: html
   lapas: ["https://dutch-bulbs.com/peonies/"]
   seko: 'dutch-bulbs\.com/[a-z-]*peonies/?$'
+  parluka_lapas: ["https://dutch-bulbs.com/peonies/", "https://dutch-bulbs.com/peonies/p/2/", "https://dutch-bulbs.com/peonies/p/3/", "https://dutch-bulbs.com/peonies/p/4/", "https://dutch-bulbs.com/peonies/p/5/", "https://dutch-bulbs.com/peonies/p/6/"]
   prece: 'dutch-bulbs\.com/(product-)?(peony|paeonia)-[^/?#]+/?$'
   nakama: "?p={n}"
 
@@ -117,16 +119,6 @@ siguldasdarznieks:
   lapas: ["https://www.siguldasdarznieks.lv/siguldas-darznieks-stadu-sortiments/ziemcietes/peonijas"]
   prece: 'siguldasdarznieks\.lv/b/[^/?#]+/?$'
 
-alexflowers:
-  nosaukums: Alex Flowers
-  valsts: LV
-  tips: html
-  lapas: ["https://alexflowers.lv/produktu-kategorijas/peonijas/"]
-  varianti: ["https://alexflowers.lv/en/product-category/peonies/"]
-  seko: '/(?:produktu-kategorijas|product-category)/[^/?#]*(?:itoh|intersek)[^/?#]*/?$'
-  prece: '/(?:produkts|products?)/[^/?#]+/?(?:\?v=\w+)?$'
-  nakama: "page/{n}/"
-
 berzini:
   nosaukums: Bērziņi
   valsts: LV
@@ -177,6 +169,7 @@ eurohosta:
   manuali: true   # GitHub serveriem atbild HTTP 403
   tips: html
   lapas: ["https://www.eurohosta.com/perennials/peonies"]
+  parluka_lapas: ["https://www.eurohosta.com/perennials/peonies", "https://www.eurohosta.com/perennials/peonies?p=2", "https://www.eurohosta.com/perennials/peonies?p=3"]
   prece: 'eurohosta\.com/(paeonia|peony|pivonia)[^/?#]*$'
   nakama: "?p={n}"
 

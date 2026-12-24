@@ -3,21 +3,44 @@ python -m peonijas zalumnica  - tikai vienu
 python -m peonijas --izmegini zalumnica - parāda nolasīto, neko nesaglabā"""
 import argparse
 import csv
+import json
 import os
+import re
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import yaml
 
 from . import db as D
 from . import parskats
-from .lasitaji import BEZ_CENAS, Klients, Kluda, _norm, no_failiem, nolasit
+from .lasitaji import BEZ_CENAS, Klients, Prece, Kluda, _norm, no_failiem, nolasit
 from .skirnes import Sinonimi, atslega, lidzigas, skaits, skirne
 
 SAKNE = Path(__file__).resolve().parent.parent
+
+
+def no_parluka(teksts, visi):
+    """Rezultātu lapas atsūtītās preces {veikals: [[nosaukums, saite, cena, pieejamība], ...]}.
+    Pieņem tikai veikalus ar `manuali: true` un saites, kas tiešām ir šī veikala preces."""
+    out = {}
+    for kods, rindas in json.loads(teksts).items():
+        cfg = visi.get(kods, {})
+        if not cfg.get("manuali"):
+            continue
+        preces = {}
+        for r in rindas:
+            if len(r) != 4 or not isinstance(r[2], (int, float)) or not 0 < r[2] < 10000:
+                continue
+            n, u, c, st = str(r[0])[:160], str(r[1])[:300], float(r[2]), r[3]
+            if urlsplit(u).netloc == urlsplit(cfg["lapas"][0]).netloc and re.search(cfg["prece"], u, re.I):
+                preces.setdefault(_norm(u, u)[0], Prece(n, u, c, st if st in ("ir", "nav", "pasūtāma") else "nezināma"))
+        if preces:
+            out[kods] = list(preces.values())
+    return out
 
 
 def sagatavot(preces, sin):
@@ -50,20 +73,30 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
         (sakne / m).mkdir(exist_ok=True)
     db = None if a.izmegini else D.atvert(sakne / "data" / "peonijas.db")
     ok, trukst, manuali = 0, [], 0
+    parluks = {}
+    if teksts := os.environ.get("PEONIJAS_LAPAS", "").strip():
+        try:
+            parluks = no_parluka(teksts, aktivie)
+        except (ValueError, TypeError, AttributeError) as e:
+            print(f"Nederīgi dati no pārlūka: {e}")
+        if not parluks:
+            print("Pārlūka atsūtītajos datos nav derīgu preču")
+            return 1
+        a.veikali = list(parluks)
     # Kad lapas atsūta lietotāja dators, pārējos veikalus otrreiz neapgrūtina.
     atsutiti = [k for k in aktivie if any((sakne / "manuali" / k).glob("auto-*.html"))]
     if os.environ.get("GITHUB_EVENT_NAME") == "push" and atsutiti and not a.veikali:
         a.veikali = atsutiti
     for kods in a.veikali or aktivie:
         faili = [f for f in (sakne / "manuali" / kods).glob("*") if f.suffix.lower() in (".html", ".htm")]
-        if visi[kods].get("manuali") and not faili:
+        if visi[kods].get("manuali") and not faili and kods not in parluks:
             print(f"[izlaists] {kods}: gaida pārlūkā saglabātu lapu mapē manuali/{kods}/", flush=True)
             manuali += 1
             continue
         BEZ_CENAS.clear()
         kl.termins = time.time() + visi[kods].get("laiks", 300)
         try:
-            preces, piezime = (no_failiem(visi[kods], faili), "") if faili else nolasit(visi[kods], kl)
+            preces, piezime = (parluks[kods], "") if kods in parluks else (no_failiem(visi[kods], faili), "") if faili else nolasit(visi[kods], kl)
             if kurss := visi[kods].get("kurss"):
                 for p in preces:
                     p.cena = round(p.cena / kurss, 2)

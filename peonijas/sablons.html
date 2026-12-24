@@ -19,8 +19,9 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 button:focus-visible{outline:2px solid var(--link)!important;outline-offset:2px}
 #hd button{all:unset;cursor:pointer;white-space:nowrap}#hd button:hover,#hd [aria-sort] button{color:var(--ink)}#hd [aria-sort] button::after{content:" ▲";font-size:11px}#hd [aria-sort=descending] button::after{content:" ▼"}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}#ast{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}#ast button{font:inherit;margin-left:8px}
-#atj,.bt button,#ast button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}#atj,.bt .pr{background:var(--ink);color:var(--bg);border-color:var(--ink)}#atj:disabled{opacity:.55;cursor:default}
+#atj,.top .bt button,.bt button,#ast button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}#atj,.bt .pr{background:var(--ink);color:var(--bg);border-color:var(--ink)}#atj:disabled{opacity:.55;cursor:default}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:540px;width:calc(100% - 32px);padding:20px 24px}dialog::backdrop{background:rgb(0 0 0/.45)}dialog h2{margin:0 0 8px}dialog ol{padding-left:22px}
+.top .bt{margin:0;justify-content:flex-end}.gz{display:inline-block;padding:4px 12px;border:1px solid var(--ink);border-radius:6px;color:var(--ink);font-weight:600;text-decoration:none;cursor:grab}#pl a{margin-right:12px;white-space:nowrap}dialog li{margin:6px 0}.bt button:disabled{opacity:.5;cursor:default}
 #tk{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.bt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 #dir{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}.sk{cursor:pointer}.sk:hover{background:var(--soft)}.d>td{background:var(--soft);padding:14px 10px 20px}
 .in{width:0;min-width:100%}.lo{color:var(--good)}.hi{color:var(--bad)}.m{color:var(--ink2);font-size:14px}
@@ -39,8 +40,15 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);colo
 @media(min-width:1021px) and (max-width:1250px){.y{display:none}.gr{grid-template-columns:minmax(0,1fr) 440px;gap:20px}#pan{padding:14px}}
 @media(max-width:600px){.x{display:none}th,td{padding:8px 6px}}
 </style></head><body><main>
-<div class="top"><div><h1>Peoniju cenas</h1><p id="ks"></p></div><button id="atj" type="button">Atjaunot</button></div>
+<div class="top"><div><h1>Peoniju cenas</h1><p id="ks"></p></div><div class="bt"><button id="blo" type="button">Dutch-Bulbs un Eurohosta</button><button id="atj" type="button">Atjaunot</button></div></div>
 <p id="ast" role="status" hidden></p>
+<dialog id="db"><h2>Dutch-Bulbs un Eurohosta</h2>
+<p>Šie veikali bloķē automātisku nolasīšanu, tāpēc lapas atver tu, un grāmatzīme tās nodod šurp.</p>
+<ol><li>Vienreiz: ievelc šo pogu pārlūka grāmatzīmju joslā (Ctrl+Shift+B): <a id="gz" class="gz">Nolasīt peonijas</a></li>
+<li>Atver katru lapu un tajā nospied grāmatzīmi:<div id="pl"></div></li>
+<li>Kad visas lapas atzīmētas ar ✓, nospied "Ielasīt cenas".</li></ol>
+<p id="pz" role="status"></p>
+<div class="bt"><button type="button" id="pi" class="pr" disabled>Ielasīt cenas</button><button type="button" id="px">Aizvērt</button></div></dialog>
 <dialog id="dl"><form method="dialog"><h2>Atjaunošana no lapas</h2>
 <p>Lai poga strādātu, vienreiz jāievada GitHub atslēga. To var izveidot tikai repozitorija īpašnieks.</p>
 <ol><li>Atver <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub atslēgas lapu</a>.</li>
@@ -134,7 +142,7 @@ addEventListener("storage",e=>{if(e.key==GL||e.key==null){lasitMan();zim()}});la
 $("hd").onclick=e=>{const t=e.target.closest("th[data-k]");if(t)kart(t.dataset.k)};$("o").onchange=()=>kart($("o").value);$("dir").onclick=()=>kart(srt.k);
 for(const i of["q","v","m","p","i"])$(i).oninput=()=>{open=null;zim()};let bij=plats();addEventListener("resize",()=>{if(plats()!=bij){bij=plats();if(!bij)open=null;zim()}else if(open!=null)graf(D.skirnes[open])});
 addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){per=+b.dataset.p;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));graf(D.skirnes[open])}});
-$("s").innerHTML=D.veikali.map(v=>`<tr><td><a href="${href(v.u)}" target="_blank" rel="noopener">${E(v.n)}</a> <span class="m">${E(v.c)}</span></td><td class="n">${v.sk}</td><td>${dat(v.d)}</td><td>${v.m&&v.s!="ok"?"lapa jāsaglabā pārlūkā":v.s=="ok"?"✓ nolasīts":v.d?"⚠ "+E(v.s):E(v.s)}${v.z&&!v.m?`<div class="m">${E(v.z)}${v.s!="ok"&&v.ok?` Pēdējie dati: ${dat(v.ok)}.`:""}</div>`:""}</td></tr>`).join("");
+$("s").innerHTML=D.veikali.map(v=>`<tr><td><a href="${href(v.u)}" target="_blank" rel="noopener">${E(v.n)}</a> <span class="m">${E(v.c)}</span></td><td class="n">${v.sk}</td><td>${dat(v.d)}</td><td>${v.m&&v.s!="ok"?"jāielasa no pārlūka":v.s=="ok"?"✓ nolasīts":v.d?"⚠ "+E(v.s):E(v.s)}${v.z&&!v.m?`<div class="m">${E(v.z)}${v.s!="ok"&&v.ok?` Pēdējie dati: ${dat(v.ok)}.`:""}</div>`:""}</td></tr>`).join("");
 const pd=D.veikali.map(v=>v.ok).filter(Boolean).sort().pop();$("ks").textContent=pd?`${D.skirnes.length} šķirnes, ${D.veikali.filter(v=>v.ok).length} veikali. Pēdējā pārbaude ${D.t?new Date(D.t).toLocaleString("lv",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):dat(pd)}.`:"";
 zim();
 // Poga "Atjaunot": palaiž GitHub darbu cenas.yml un gaida, līdz publicēta jauna lapa.
@@ -159,19 +167,48 @@ async function sekot(sak){
     gatavs=Date.now();continue}
    zin(`Atjauno datus: pagājušas ${min} min, parasti vajag ap 15. Lapu vari aizvērt.`)}
   await gaidi(20000)}}finally{gl.set(AK);$("atj").disabled=false}}
-async function palaist(){
+async function palaist(ievade){
  $("atj").disabled=true;zin("Palaižu atjaunošanu…");
  try{const a=await gh(WF+"/runs?per_page=5");
-  if(a.ok){const r=(await a.json()).workflow_runs.find(x=>x.status!="completed");if(r){const s=Date.parse(r.created_at);gl.set(AK,s);return sekot(s)}}
-  const s=Date.now(),b=await gh(WF+"/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});
-  if(!b.ok){$("atj").disabled=false;zin([401,403,404].includes(b.status)?"GitHub atslēga neder, tai nav Actions atļaujas vai beidzies termiņš.":`GitHub atbildēja ar kļūdu ${b.status}. Mēģini vēlāk.`,[401,403,404].includes(b.status)?["Ievadīt citu",logs]:null);return}
+  if(a.ok&&!ievade){const r=(await a.json()).workflow_runs.find(x=>x.status!="completed");if(r){const s=Date.parse(r.created_at);gl.set(AK,s);return sekot(s)}}
+  const s=Date.now(),b=await gh(WF+"/dispatches",{method:"POST",body:JSON.stringify(ievade?{ref:"main",inputs:{lapas:JSON.stringify(ievade)}}:{ref:"main"})});
+  if(!b.ok){$("atj").disabled=false;if(b.status==422&&ievade)return zin("GitHub darba fails cenas.yml vēl ir vecs. Nomaini to pēc norādēm un mēģini vēlreiz.");zin([401,403,404].includes(b.status)?"GitHub atslēga neder, tai nav Actions atļaujas vai beidzies termiņš.":`GitHub atbildēja ar kļūdu ${b.status}. Mēģini vēlāk.`,[401,403,404].includes(b.status)?["Ievadīt citu",logs]:null);return}
   gl.set(AK,s);return sekot(s)
  }catch{$("atj").disabled=false;zin("Neizdevās sazināties ar GitHub. Pārbaudi internetu.")}}
 $("atj").onclick=()=>{if(!gl.get(TK))return logs();const m=Math.round((Date.now()-Date.parse(D.t))/6e4);
  // Veikali mēdz bloķēt biežas pārbaudes.
- m<60?zin(`Dati atjaunoti pirms ${m} min. Pārāk biežas pārbaudes veikali var bloķēt.`,["Atjaunot tomēr",palaist]):palaist()};
-$("tks").onclick=()=>{const t=$("tk").value.trim();if(!t){$("tk").focus();return}gl.set(TK,t);$("dl").close();if(gl.get(TK)!=t)return zin("Pārlūks neļauj saglabāt atslēgu.");palaist()};
+ m<60?zin(`Dati atjaunoti pirms ${m} min. Pārāk biežas pārbaudes veikali var bloķēt.`,["Atjaunot tomēr",()=>palaist()]):palaist()};
+$("tks").onclick=()=>{const t=$("tk").value.trim();if(!t){$("tk").focus();return}gl.set(TK,t);$("dl").close();if(gl.get(TK)!=t)return zin("Pārlūks neļauj saglabāt atslēgu.");const g=gaida;gaida=null;palaist(g)};
 $("tk").onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();$("tks").click()}};
 $("tkd").onclick=()=>{gl.set(TK);$("dl").close();zin("Atslēga izdzēsta no šī pārlūka. Atsauc to arī GitHub iestatījumos.")};
+// Bloķētie veikali: grāmatzīme veikala lapā nosūta tās HTML šai lapai ar postMessage.
+let gaida=null;const PL=D.veikali.filter(v=>v.pl).map(v=>({...v,org:new URL(v.u).origin,rx:new RegExp(v.rx,"i"),pr:new Map,ok:new Set}));
+const CR=/(?:€|\bEUR\b)\s*(\d{1,5}(?:[.,]\d{1,2})?)(?!\d)|(?<![\d.,])(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:€|\bEUR\b)/i;
+const tx=e=>e.textContent.replace(/[\s\u200b\u00a0]+/g," ").trim(),cn=t=>{const m=t.match(CR);return m?+(m[1]||m[2]).replace(",","."):0};
+function nolas(v,html,url){const d=new DOMParser().parseFromString(html,"text/html"),g=new Map;
+ d.querySelectorAll("script,style,noscript,template,del,s,strike,.old-price,.screen-reader-text").forEach(e=>e.remove());
+ for(const a of d.querySelectorAll("a[href]")){let u;try{u=new URL(a.getAttribute("href"),url)}catch{continue}u.hash="";u=u.href;if(u.startsWith(v.org)&&v.rx.test(u)&&u!=url){a.dataset.pr=u;g.has(u)?g.get(u).push(a):g.set(u,[a])}}
+ let n=0;for(const[u,as]of g){for(const a of as){let e=a,k=null;
+   // Kāpj augšup, kamēr kartītē nav citas preces.
+   while(e&&e!=d.body&&![e,...e.querySelectorAll("[data-pr]")].some(x=>x.dataset?.pr&&x.dataset.pr!=u)){k=e;e=e.parentElement}
+   if(!k||!cn(tx(k)))continue;
+   const nos=[...as.map(tx),...as.flatMap(x=>[...x.querySelectorAll("img")].map(i=>i.alt.trim()))].filter(t=>t.length>4&&t.length<160&&!cn(t)&&!/^(quick view|add to|view|details)/i.test(t)).sort((a,b)=>b.length-a.length)[0];
+   if(!nos)continue;const t=tx(k);
+   v.pr.set(u,[nos,u,cn(t),/sold ?out|out of stock/i.test(t)?"nav":/in stock|last \d+ pcs|add to (cart|basket)/i.test(t)?"ir":"nezināma"]);n++;break}}
+ return n}
+const lpk=u=>{const x=new URL(u);return x.origin+x.pathname.replace(/\/p\/1\/?$/,"/").replace(/\/$/,"")+(+x.searchParams.get("p")>1?"?p="+x.searchParams.get("p"):"")};
+function zimPl(){$("pl").innerHTML=PL.map((v,i)=>`<div><b>${E(v.n)}</b> (${v.pr.size} no ${v.sk||"?"}): ${v.pl.map((u,j)=>`<a href="${href(u)}" data-pl="${i}">${v.ok.has(lpk(u))?"✓ ":""}${j+1}. lapa</a>`).join("")}</div>`).join("");$("pi").disabled=!PL.some(v=>v.pr.size)}
+$("gz").href="javascript:"+encodeURIComponent(`(()=>{const O=${JSON.stringify(location.origin)},U=${JSON.stringify(location.origin+location.pathname)};let g=0,w=opener&&!opener.closed?opener:null,i=0;addEventListener("message",e=>{if(e.origin==O&&e.data&&e.data.peonijas=="ok"&&!g){g=1;alert(e.data.t)}});if(!w)w=open(U,"peonijas");const s=()=>{if(g)return;if(i++>30){alert("Neizdevās nodot lapu. Atver šo veikala lapu no peoniju cenu lapas un mēģini vēlreiz.");return}try{w.postMessage({peonijas:"lapa",u:location.href,h:document.documentElement.outerHTML},O)}catch(e){}setTimeout(s,500)};s()})()`);
+$("gz").onclick=e=>{e.preventDefault();$("pz").textContent="Šo pogu nevis spied, bet ievelc grāmatzīmju joslā."};
+$("pl").onclick=e=>{const a=e.target.closest("a");if(a){e.preventDefault();window.open(a.href,"_blank")}};   // ar opener, lai grāmatzīme zina, kam sūtīt
+$("blo").onclick=()=>{zimPl();$("db").showModal()};$("px").onclick=()=>$("db").close();
+let ped="";addEventListener("message",e=>{const v=PL.find(v=>v.org==e.origin);if(!v||e.data?.peonijas!="lapa"||typeof e.data.h!="string"||e.data.h.length>2e7)return;
+ let n=-1;const k=e.data.u+e.data.h.length;if(k!=ped||!v.pr.size){n=nolas(v,e.data.h,e.data.u);ped=k;if(n)v.ok.add(lpk(e.data.u))}
+ const t=n==0?`${v.n}: šajā lapā peonijas neatradu.`:`${v.n}: lapa nolasīta, kopā ${v.pr.size} preces.`;
+ $("pz").textContent=t;if(!$("db").open)$("db").showModal();zimPl();e.source.postMessage({peonijas:"ok",t},e.origin)});
+$("pi").onclick=()=>{const S=PL.filter(v=>v.pr.size),maz=S.filter(v=>v.pr.size<v.sk*.7);
+ if(maz.length&&$("pi").dataset.ok!="1"){$("pi").dataset.ok="1";$("pz").textContent=`${maz.map(v=>`${v.n}: ${v.pr.size} preces, iepriekš bija ${v.sk}`).join("; ")}. Trūkstošās rādīsies kā "vairs nav sarakstā". Nospied vēlreiz, ja tas ir pareizi.`;return}
+ const d=Object.fromEntries(S.map(v=>[v.k,[...v.pr.values()]]));if(JSON.stringify(d).length>6e4){$("pz").textContent="Datu ir par daudz vienai reizei. Ielasi katru veikalu atsevišķi.";return}
+ delete $("pi").dataset.ok;$("db").close();if(!gl.get(TK)){gaida=d;return logs()}palaist(d)};
 {const s=+gl.get(AK);if(s&&gl.get(TK)&&Date.now()-s<50*6e4){if(Date.parse(D.t)>s+6e4)gl.set(AK);else sekot(s)}}
 </script></body></html>

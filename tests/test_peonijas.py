@@ -215,12 +215,6 @@ def test_jaunie_veikali(tmp_path):
         ("Peonija NEON", 10.39, "ir"), ("Peonija DOOREN", 10.36, "ir"), ("Peonija Primevere", 9.59, "ir")]
     assert r("siguldasdarznieks", {V["siguldasdarznieks"]["lapas"][0]: '<ul><li><a href="/b/lavon">LAVON IZPĀRDOTA 25.00 EUR</a></li><li><a href="/b/top-hat"><h3>TOP HAT</h3>15.00 EUR</a></li></ul>'}) == [
         ("LAVON IZPĀRDOTA", 25, "nav"), ("TOP HAT", 15, "nezināma")]
-    a = "https://alexflowers.lv/produktu-kategorijas/"
-    w = lambda s, n, c, x="": f'<li><a href="https://alexflowers.lv/produkts/{s}/"><h3>{n}</h3></a>Artikuls: 2030 <span class="price">{c}</span><a href="?add-to-cart=1">Grozā</a>{x}</li>'
-    sale = '<del>14,00 €</del> <span class="screen-reader-text">Original price was: 14,00 €.</span><ins>10,00 €</ins><span class="screen-reader-text">Current price is: 10,00 €.</span>'
-    assert r("alexflowers", {a + "peonijas/": f'<a href="{a}itoh-peonijas/">ITOH</a><ul>' + w("akron", "AKRON", "12,00 €", "Nav pārdošanā") + w("quitzin", "QUITZIN", "32,00 €") + "</ul>",
-                             a + "itoh-peonijas/": "<ul>" + w("bartzella", "BARTZELLA", sale) + w("hillary", "HILLARY", "18,00 €") + "</ul>"}) == [
-        ("AKRON", 12, "nav"), ("QUITZIN", 32, "nezināma"), ("BARTZELLA", 10, "nezināma"), ("HILLARY", 18, "nezināma")]
     z = V["berzini"]["lapas"][0]
     kr = '<li><a href="/veikals/Davanu-karte-p349">Dāvanu karte</a> €10.00</li>'
     assert nolasit(V["berzini"], Viltus({z: kr})) == ([], "Peoniju sadaļas veikalā pašlaik nav")
@@ -252,3 +246,16 @@ def test_atlikums(tmp_path):
     db = sqlite3.connect(tmp_path / "data/peonijas.db")
     assert db.execute("SELECT skirne, cena, pieejamiba, atlikums FROM cenu_vesture ORDER BY skirne").fetchall() == [
         ("Coral Charm", 4, "ir", 11), ("Joker", 4, "nezināma", None), ("Lorelei", 4, "nav", None), ("Sorbet", 4, "nav", 0)]
+
+
+def test_no_parluka(tmp_path, monkeypatch):
+    monkeypatch.setenv("PEONIJAS_LAPAS", json.dumps({
+        "eurohosta": [["Paeonia Coral Charm", "https://www.eurohosta.com/paeonia-coral-charm", 7.49, "ir"], ["Paeonia Coral Charm", "https://www.eurohosta.com/paeonia-coral-charm", 7.49, "ir"],
+                      ["Paeonia X", "https://evil.example/paeonia-x", 1, "ir"], ["Paeonia Vogue", "https://www.eurohosta.com/peony-vogue", 10.49, "<b>"], ["Slikts"]],
+        "zalumnica": [["Coral Charm", "https://zalumnica.lv/product/x/", 1, "ir"]]}))
+    kl = Viltus({})
+    assert main([], kl, tmp_path, "2027-01-04") == 0 and not kl.urls
+    db = sqlite3.connect(tmp_path / "data/peonijas.db")
+    assert db.execute("SELECT veikals, skirne, cena, pieejamiba FROM cenu_vesture").fetchall() == [("eurohosta", "Coral Charm", 7.49, "ir"), ("eurohosta", "Vogue", 10.49, "nezināma")]
+    monkeypatch.setenv("PEONIJAS_LAPAS", "{nav json")
+    assert main([], kl, tmp_path, "2027-01-04") == 1

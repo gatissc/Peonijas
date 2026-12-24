@@ -32,7 +32,8 @@ def dati(db, veikali: dict) -> dict:
         r = db.execute("SELECT * FROM parbaudes WHERE veikals=? ORDER BY datums DESC LIMIT 1", (kods,)).fetchone()
         st.append({"k": kods, "n": cfg["nosaukums"], "c": cfg.get("valsts", ""), "u": cfg["lapas"][0],
                    "d": r["datums"] if r else None, "s": r["statuss"] if r else "vēl nav pārbaudīts",
-                   "sk": r["preces"] if r else 0, "m": int(bool(cfg.get("manuali"))), "z": r["piezime"] if r else "", "ok": pedeja.get(kods)})
+                   "sk": r["preces"] if r else 0, "m": int(bool(cfg.get("manuali"))),
+                   **({"pl": cfg["parluka_lapas"], "rx": cfg["prece"]} if cfg.get("parluka_lapas") else {}), "z": r["piezime"] if r else "", "ok": pedeja.get(kods)})
     return {"veikali": st, "skirnes": sorted(skirnes.values(), key=lambda s: s["n"].lower())}
 
 
