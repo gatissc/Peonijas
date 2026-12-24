@@ -27,6 +27,10 @@ Pārbaude sākas pati, un pēc ielasīšanas faili tiek izdzēsti. Par datumu pi
 
 Dutch-Bulbs to var darīt automātiski Windows dators: `dutchbulbs-automatika.zip` → `Uzstadit.cmd`.
 
+## Poga "Atjaunot"
+
+Rezultātu lapas poga palaiž to pašu pārbaudi. Pirmajā reizē tā prasa GitHub atslēgu (fine-grained token) tikai šim repozitorijam ar atļauju **Actions: Read and write**. Atslēga glabājas pārlūkā. Veikalus ar `manuali: true` poga neatjauno.
+
 ## Uzturēšana
 
 - **Jauns veikals:** nokopē ierakstu `veikali.yaml` un pārbaudi ar `python -m peonijas --izmegini kods`.

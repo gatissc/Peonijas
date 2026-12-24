@@ -18,6 +18,10 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 .nm button{all:unset;cursor:pointer;font-weight:600;color:var(--link)}
 button:focus-visible{outline:2px solid var(--link)!important;outline-offset:2px}
 #hd button{all:unset;cursor:pointer;white-space:nowrap}#hd button:hover,#hd [aria-sort] button{color:var(--ink)}#hd [aria-sort] button::after{content:" ▲";font-size:11px}#hd [aria-sort=descending] button::after{content:" ▼"}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}#ast{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}#ast button{font:inherit;margin-left:8px}
+#atj,.bt button,#ast button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}#atj,.bt .pr{background:var(--ink);color:var(--bg);border-color:var(--ink)}#atj:disabled{opacity:.55;cursor:default}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:540px;width:calc(100% - 32px);padding:20px 24px}dialog::backdrop{background:rgb(0 0 0/.45)}dialog h2{margin:0 0 8px}dialog ol{padding-left:22px}
+#tk{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.bt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 #dir{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}.sk{cursor:pointer}.sk:hover{background:var(--soft)}.d>td{background:var(--soft);padding:14px 10px 20px}
 .in{width:0;min-width:100%}.lo{color:var(--good)}.hi{color:var(--bad)}.m{color:var(--ink2);font-size:14px}
 .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:6px}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
@@ -35,7 +39,17 @@ button:focus-visible{outline:2px solid var(--link)!important;outline-offset:2px}
 @media(min-width:1021px) and (max-width:1250px){.y{display:none}.gr{grid-template-columns:minmax(0,1fr) 440px;gap:20px}#pan{padding:14px}}
 @media(max-width:600px){.x{display:none}th,td{padding:8px 6px}}
 </style></head><body><main>
-<h1>Peoniju cenas</h1><p id="ks"></p>
+<div class="top"><div><h1>Peoniju cenas</h1><p id="ks"></p></div><button id="atj" type="button">Atjaunot</button></div>
+<p id="ast" role="status" hidden></p>
+<dialog id="dl"><form method="dialog"><h2>Atjaunošana no lapas</h2>
+<p>Lai poga strādātu, vienreiz jāievada GitHub atslēga. To var izveidot tikai repozitorija īpašnieks.</p>
+<ol><li>Atver <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub atslēgas lapu</a>.</li>
+<li>Repository access: <b>Only select repositories</b> → <b id="rp"></b></li>
+<li>Permissions: <b>Actions</b> → <b>Read and write</b>. Neko citu nepievieno.</li>
+<li>Nospied Generate token un ielīmē atslēgu šeit.</li></ol>
+<input type="password" id="tk" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub atslēga">
+<p class="m">Atslēga glabājas tikai šajā pārlūkā un tiek sūtīta tikai GitHub. Neievadi to svešā datorā.</p>
+<div class="bt"><button type="button" id="tks" class="pr">Saglabāt un atjaunot</button><button type="button" id="tkd">Dzēst atslēgu</button><a id="ga" target="_blank" rel="noopener">Palaist GitHub lapā</a><button value="x">Aizvērt</button></div></form></dialog>
 <div class="f"><input type="search" id="q" placeholder="Meklēt šķirni" aria-label="Meklēt šķirni">
 <select id="v" aria-label="Veikals"></select>
 <label><input type="checkbox" id="m" checked>Vismaz 2 veikalos</label>
@@ -121,6 +135,43 @@ $("hd").onclick=e=>{const t=e.target.closest("th[data-k]");if(t)kart(t.dataset.k
 for(const i of["q","v","m","p","i"])$(i).oninput=()=>{open=null;zim()};let bij=plats();addEventListener("resize",()=>{if(plats()!=bij){bij=plats();if(!bij)open=null;zim()}else if(open!=null)graf(D.skirnes[open])});
 addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){per=+b.dataset.p;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));graf(D.skirnes[open])}});
 $("s").innerHTML=D.veikali.map(v=>`<tr><td><a href="${href(v.u)}" target="_blank" rel="noopener">${E(v.n)}</a> <span class="m">${E(v.c)}</span></td><td class="n">${v.sk}</td><td>${dat(v.d)}</td><td>${v.m&&v.s!="ok"?"lapa jāsaglabā pārlūkā":v.s=="ok"?"✓ nolasīts":v.d?"⚠ "+E(v.s):E(v.s)}${v.z&&!v.m?`<div class="m">${E(v.z)}${v.s!="ok"&&v.ok?` Pēdējie dati: ${dat(v.ok)}.`:""}</div>`:""}</td></tr>`).join("");
-const pd=D.veikali.map(v=>v.ok).filter(Boolean).sort().pop();$("ks").textContent=pd?`${D.skirnes.length} šķirnes, ${D.veikali.filter(v=>v.ok).length} veikali. Pēdējā pārbaude ${dat(pd)}.`:"";
+const pd=D.veikali.map(v=>v.ok).filter(Boolean).sort().pop();$("ks").textContent=pd?`${D.skirnes.length} šķirnes, ${D.veikali.filter(v=>v.ok).length} veikali. Pēdējā pārbaude ${D.t?new Date(D.t).toLocaleString("lv",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):dat(pd)}.`:"";
 zim();
+// Poga "Atjaunot": palaiž GitHub darbu cenas.yml un gaida, līdz publicēta jauna lapa.
+const TK="peonijas.atslega",AK="peonijas.palaists",WF=`https://api.github.com/repos/${D.repo}/actions/workflows/cenas.yml`;
+const gl={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const zin=(t,b)=>{const a=$("ast");a.hidden=!t;a.textContent=t||"";if(b){const x=document.createElement("button");x.type="button";x.textContent=b[0];x.onclick=b[1];a.append(x)}};
+const gaidi=ms=>new Promise(r=>setTimeout(r,ms));
+const gh=(u,o={})=>fetch(u,{...o,cache:"no-store",headers:{Authorization:"Bearer "+gl.get(TK),Accept:"application/vnd.github+json"}});
+const logs=()=>{$("tk").value="";$("tkd").hidden=!gl.get(TK);$("dl").showModal()};
+$("rp").textContent=D.repo.split("/")[1];$("ga").href=`https://github.com/${D.repo}/actions/workflows/cenas.yml`;
+async function jaunaLapa(){const t=await(await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"})).text(),m=t.match(/"t":"(\d{4}-[^"]+)"/);return m&&m[1]!=D.t}
+async function sekot(sak){
+ $("atj").disabled=true;let gatavs=0,kl=0;
+ try{while(Date.now()-sak<50*6e4){
+  const min=Math.round((Date.now()-sak)/6e4);
+  if(gatavs){zin("Dati savākti, gaidu, kad GitHub publicēs jauno lapu…");if(await jaunaLapa().catch(()=>0)){gl.set(AK);location.reload();return}
+   if(Date.now()-gatavs>6*6e4){zin("Dati ir savākti, bet lapa vēl nav publicēta. Pārlādē to pēc dažām minūtēm.");break}}
+  else{let r;try{const a=await gh(WF+"/runs?per_page=5");if(!a.ok)throw a.status;r=(await a.json()).workflow_runs.find(x=>Date.parse(x.created_at)>=sak-6e4);kl=0}catch{if(++kl>5){zin("Nevar nolasīt atjaunošanas statusu. Skaties GitHub sadaļā Actions.");break}}
+   if(r?.status=="completed"){
+    if(r.conclusion=="cancelled"){zin("Atjaunošana tika atcelta.");break}
+    if(r.conclusion!="success"){zin("Atjaunošana beidzās ar kļūdu. Skaties GitHub sadaļā Actions.");break}
+    gatavs=Date.now();continue}
+   zin(`Atjauno datus: pagājušas ${min} min, parasti vajag ap 15. Lapu vari aizvērt.`)}
+  await gaidi(20000)}}finally{gl.set(AK);$("atj").disabled=false}}
+async function palaist(){
+ $("atj").disabled=true;zin("Palaižu atjaunošanu…");
+ try{const a=await gh(WF+"/runs?per_page=5");
+  if(a.ok){const r=(await a.json()).workflow_runs.find(x=>x.status!="completed");if(r){const s=Date.parse(r.created_at);gl.set(AK,s);return sekot(s)}}
+  const s=Date.now(),b=await gh(WF+"/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});
+  if(!b.ok){$("atj").disabled=false;zin([401,403,404].includes(b.status)?"GitHub atslēga neder, tai nav Actions atļaujas vai beidzies termiņš.":`GitHub atbildēja ar kļūdu ${b.status}. Mēģini vēlāk.`,[401,403,404].includes(b.status)?["Ievadīt citu",logs]:null);return}
+  gl.set(AK,s);return sekot(s)
+ }catch{$("atj").disabled=false;zin("Neizdevās sazināties ar GitHub. Pārbaudi internetu.")}}
+$("atj").onclick=()=>{if(!gl.get(TK))return logs();const m=Math.round((Date.now()-Date.parse(D.t))/6e4);
+ // Veikali mēdz bloķēt biežas pārbaudes.
+ m<60?zin(`Dati atjaunoti pirms ${m} min. Pārāk biežas pārbaudes veikali var bloķēt.`,["Atjaunot tomēr",palaist]):palaist()};
+$("tks").onclick=()=>{const t=$("tk").value.trim();if(!t){$("tk").focus();return}gl.set(TK,t);$("dl").close();if(gl.get(TK)!=t)return zin("Pārlūks neļauj saglabāt atslēgu.");palaist()};
+$("tk").onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();$("tks").click()}};
+$("tkd").onclick=()=>{gl.set(TK);$("dl").close();zin("Atslēga izdzēsta no šī pārlūka. Atsauc to arī GitHub iestatījumos.")};
+{const s=+gl.get(AK);if(s&&gl.get(TK)&&Date.now()-s<50*6e4){if(Date.parse(D.t)>s+6e4)gl.set(AK);else sekot(s)}}
 </script></body></html>

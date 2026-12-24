@@ -1,5 +1,7 @@
 """Statiska lapa docs/index.html ar visiem datiem iekšā."""
 import json
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 SABLONS = Path(__file__).with_name("sablons.html")
@@ -36,5 +38,7 @@ def dati(db, veikali: dict) -> dict:
 
 def uzrakstit(db, veikali, cels: Path, sinonimi: dict | None = None):
     """sinonimi: {varianta atslēga: pareizā atslēga}, lai lapā saglabātās atzīmes nepazustu."""
-    j = json.dumps({**dati(db, veikali), "sin": sinonimi or {}}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    j = json.dumps({**dati(db, veikali), "sin": sinonimi or {},
+                    "t": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "repo": os.environ.get("GITHUB_REPOSITORY", "gatissc/Peonijas")}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     cels.write_text(SABLONS.read_text("utf-8").replace("/*DATI*/null", j), "utf-8")
