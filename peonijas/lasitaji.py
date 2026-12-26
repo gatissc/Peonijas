@@ -42,6 +42,7 @@ class Prece:
     pieejamiba: str = "nezināma"   # ir | pasūtāma | nav | nezināma
     variants: str = ""
     atlikums: int | None = None    # stādu skaits, ja veikals to rāda
+    pilna: float | None = None     # cena bez atlaides, ja veikals to norāda
 
 
 class Klients:
@@ -262,7 +263,8 @@ def no_shopify(teksts: str, veikals_url: str) -> list[Prece]:
         vt = "" if v.get("title") in (None, "Default Title") else v["title"]
         u = urlsplit(veikals_url)
         out.append(Prece(p["title"], f"{u.scheme}://{u.netloc}/products/{p['handle']}", float(v["price"]),
-                         "ir" if any(x.get("available") for x in varianti) else "nav", vt))
+                         "ir" if any(x.get("available") for x in varianti) else "nav", vt,
+                         pilna=float(v.get("compare_at_price") or 0) or None))
     return out
 
 

@@ -272,3 +272,21 @@ def test_piedavajumi_bez_cenam_tiek_izdzesti(tmp_path):
     db.close()
     db = D.atvert(tmp_path / "y.db")
     assert [r[0] for r in db.execute("SELECT id FROM piedavajumi")] == [1]
+
+
+def test_shopify_pilna_cena():
+    j = json.dumps({"products": [{"title": "Peony X", "handle": "x", "variants": [
+        {"title": "Default Title", "price": "4.51", "compare_at_price": "6.95", "available": False}]}]})
+    assert no_shopify(j, "https://d.eu/collections/all")[0].pilna == 6.95
+
+
+@pytest.mark.parametrize("pilna,preces", [("6.95", 1), ("4.95", 0), (None, 0)])
+def test_min_cena_skatas_cenu_bez_atlaides(tmp_path, pilna, preces):
+    lapa = json.dumps({"products": [{"title": "Peony Rubra Plena", "handle": "rubra", "variants": [
+        {"title": "Default Title", "price": "4.51" if pilna != "4.95" else "3.21", "compare_at_price": pilna, "available": False}]}]})
+
+    class K:
+        def get(self, u): return lapa
+    main(["peonita"], klients=K(), sakne=tmp_path, datums="2026-12-26")
+    db = sqlite3.connect(tmp_path / "data" / "peonijas.db")
+    assert db.execute("SELECT count(*) FROM cenas").fetchone()[0] == preces

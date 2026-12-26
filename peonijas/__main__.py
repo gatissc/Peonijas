@@ -102,7 +102,8 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
                     p.cena = round(p.cena / kurss, 2)
                 piezime = piezime or f"Cenas pārrēķinātas no {visi[kods].get('valuta')} (1 EUR = {kurss})"
             if m := visi[kods].get("min_cena"):
-                preces = [p for p in preces if p.cena >= m or p.pieejamiba != "nav"]
+                # Salīdzina cenu bez atlaides, lai akcijas laikā nepazustu parastās lētās šķirnes.
+                preces = [p for p in preces if max(p.cena, p.pilna or 0) >= m or p.pieejamiba != "nav"]
             ier, izl = sagatavot(preces, sin)
             statuss = "ok" if ier or (piezime and not visi[kods].get("kurss")) else "kļūda"
             if statuss != "ok":

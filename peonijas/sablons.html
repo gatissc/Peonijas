@@ -28,7 +28,7 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);colo
 .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:6px}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .g{position:relative}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--ink2);font-size:12px}
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;white-space:nowrap;top:0}
-.gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:28px;align-items:start}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:28px;align-items:start}
 #pan{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:16px 18px}
 .det h2{margin:0 0 10px}.per{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.per button{font:inherit;font-size:14px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink2);cursor:pointer}.per button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
 .sel>td{background:var(--soft)}
@@ -36,11 +36,17 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);colo
 .man{margin:0 0 12px;cursor:pointer}.man input{margin:0}
 .ir{--ink:#fff;--ink2:#c9ced1;--link:#fff;--good:#7fdc8a;--bad:#ff9d9d;--soft:#454d52;color:var(--ink)}.ir>td{background:#2c3236;border-color:#4a5257}.ir:hover>td,.ir.sel>td{background:#454d52}
 @media(prefers-color-scheme:dark){.ir>td{background:#4a5358;border-color:#626c72}.ir:hover>td,.ir.sel>td{background:#5d686e}}
-@media(max-width:1020px){.gr{display:block}#pan{display:none}}
-@media(min-width:1021px) and (max-width:1250px){.y{display:none}.gr{grid-template-columns:minmax(0,1fr) 440px;gap:20px}#pan{padding:14px}}
-@media(max-width:600px){.x{display:none}th,td{padding:8px 6px}}
+.pie .sk2{display:none}body:not(.pie) #lp{display:none}
+.lpg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin:12px 0 20px}#pg path{cursor:pointer;stroke:var(--bg);stroke-width:2}#pg .bl{opacity:.25}#pg svg text{fill:var(--ink);font-size:13px}
+.kr{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}#lv tr{cursor:pointer}#lv tr:hover>td,#lv .sel>td{background:var(--soft)}#lv button{all:unset;cursor:pointer}#lv td,#lv th{padding:5px 10px}
+@media(max-width:800px){.lpg{display:block}}
+@media(max-width:1180px){.gr{display:block}#pan{display:none}}
+@media(min-width:1021px) and (max-width:1370px){.y{display:none}}
+@media(min-width:1181px) and (max-width:1270px){#hd [data-k=v],.sk td:nth-child(3){display:none}.gr{grid-template-columns:minmax(0,1fr) 440px;gap:20px}#pan{padding:14px}}
+@media(max-width:600px){.x{display:none}th,td{padding:8px 5px}#hd th button,.n .m{white-space:normal}.ck{width:26px;padding-left:0}.nm{overflow-wrap:anywhere;min-width:80px}#hd th,.sk td{padding:8px 3px}#t .n{font-size:14px}#t .n .m{font-size:12px}#hd button{font-size:13px}}
+@media(max-width:800px){.y,#hd [data-k=v],.sk td:nth-child(3){display:none}}
 </style></head><body><main>
-<div class="top"><div><h1>Peoniju cenas</h1><p id="ks"></p></div><div class="bt"><button id="blo" type="button">Dutch-Bulbs un Eurohosta</button><button id="atj" type="button">Atjaunot</button></div></div>
+<div class="top"><div><h1>Peoniju cenas</h1><p id="ks"></p><p><a id="ls" href="#letakas">Diagramma: kurā veikalā šķirnes ir lētākās</a></p></div><div class="bt"><button id="blo" type="button">Dutch-Bulbs un Eurohosta</button><button id="atj" type="button">Atjaunot</button></div></div>
 <p id="ast" role="status" hidden></p>
 <dialog id="db"><h2>Dutch-Bulbs un Eurohosta</h2>
 <p>Šie veikali bloķē automātisku nolasīšanu, tāpēc lapas atver tu, un grāmatzīme tās nodod šurp.</p>
@@ -58,16 +64,22 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);colo
 <input type="password" id="tk" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub atslēga">
 <p class="m">Atslēga glabājas tikai šajā pārlūkā un tiek sūtīta tikai GitHub. Neievadi to svešā datorā.</p>
 <div class="bt"><button type="button" id="tks" class="pr">Saglabāt un atjaunot</button><button type="button" id="tkd">Dzēst atslēgu</button><a id="ga" target="_blank" rel="noopener">Palaist GitHub lapā</a><button value="x">Aizvērt</button></div></form></dialog>
-<div class="f"><input type="search" id="q" placeholder="Meklēt šķirni" aria-label="Meklēt šķirni">
+<section id="lp"><h2>Lētākās šķirnes pēc veikala</h2>
+<p id="lk"></p><div class="f"><label><input type="checkbox" id="lm" checked>Vismaz 2 veikalos</label></div>
+<div class="lpg"><div class="g" id="pg"></div><div class="w"><table><thead><tr><th>Veikals</th><th class="n">Lētākās šķirnes</th><th class="n">Daļa</th></tr></thead><tbody id="lv"></tbody></table></div></div>
+<div class="bt"><h2 id="lh" style="margin:0"></h2><button type="button" id="la">Rādīt visus veikalus</button></div>
+<div class="w"><table><thead><tr><th>Šķirne</th><th>Lētākais veikals</th><th class="n">Cena</th><th class="n x">Nākamā lētākā cena</th></tr></thead><tbody id="lt"></tbody></table></div>
+<p class="m" id="lz"></p></section>
+<div class="f sk2"><input type="search" id="q" placeholder="Meklēt šķirni" aria-label="Meklēt šķirni">
 <select id="v" aria-label="Veikals"></select>
 <label><input type="checkbox" id="m" checked>Vismaz 2 veikalos</label>
 <label><input type="checkbox" id="p">Tikai nopērkamās</label>
 <select id="i" aria-label="Manas šķirnes"><option value="">Visas šķirnes</option><option value="1">Man jau ir</option><option value="0">Man vēl nav</option></select>
 <label>Kārtot pēc <select id="o"><option value="n">šķirnes</option><option value="v">veikalu skaita</option><option value="l">zemākās cenas</option><option value="k">veikala</option><option value="h">augstākās cenas</option><option value="z">izmaiņas</option><option value="d">cenu starpības</option></select></label><button id="dir" type="button"></button></div>
-<div class="gr"><div><div class="w"><table><thead><tr id="hd"><td class="ck" title="Man jau ir"></td><th data-k="n"><button>Šķirne</button></th><th class="n x" data-k="v"><button>Veikali</button></th><th class="n" data-k="l"><button>Zemākā cena</button></th><th class="x" data-k="k"><button>Kur</button></th><th class="n x y" data-k="h"><button>Augstākā</button></th><th class="n" data-k="z"><button>Izmaiņa</button></th></tr></thead><tbody id="t"></tbody></table></div>
+<div class="gr sk2"><div><div class="w"><table><thead><tr id="hd"><td class="ck" title="Man jau ir"></td><th data-k="n"><button>Šķirne</button></th><th class="n x" data-k="v"><button>Veikali</button></th><th class="n" data-k="l"><button>Zemākā cena</button></th><th class="x" data-k="k"><button>Kur</button></th><th class="n x y" data-k="h"><button>Augstākā</button></th><th class="n" data-k="z"><button>Izmaiņa</button><div class="m" id="zv"></div></th></tr></thead><tbody id="t"></tbody></table></div>
 <p id="nav"></p>
-<p class="m">Cenas ir par vienu stādu, bez piegādes. Iepakojumi ar vairākiem stādiem salīdzinājumā netiek ņemti, bet redzami šķirnes tabulā. Sakņu izmērs veikalos var atšķirties. Zemākā cena ir lētākais nopērkamais piedāvājums; ja viss izpārdots, tas ir norādīts. Izmaiņa rāda, kā šī piedāvājuma cena mainījusies kopš novērojumu sākuma. Atzīmētās šķirnes, kas tev jau ir, glabājas tikai šajā pārlūkā.</p></div><aside id="pan" class="det" aria-label="Izvēlētās šķirnes cenu vēsture"></aside></div>
-<h2>Veikali</h2><div class="w"><table><thead><tr><th>Veikals</th><th class="n">Preces</th><th>Pārbaudīts</th><th>Statuss</th></tr></thead><tbody id="s"></tbody></table></div>
+<p class="m">Cenas ir par vienu stādu, bez piegādes. Iepakojumi ar vairākiem stādiem salīdzinājumā netiek ņemti, bet redzami šķirnes tabulā. Sakņu izmērs veikalos var atšķirties. Zemākā cena ir lētākais nopērkamais piedāvājums; ja viss izpārdots, tas ir norādīts. Izmaiņa un grafiks attiecas tikai uz lētāko piedāvājumu, bet, ja izvēlēts veikals, uz šī veikala cenu; izmaiņu skaita kopš novērojumu sākuma. Atzīmētās šķirnes, kas tev jau ir, glabājas tikai šajā pārlūkā.</p></div><aside id="pan" class="det" aria-label="Izvēlētās šķirnes cenu vēsture"></aside></div>
+<h2 class="sk2">Veikali</h2><div class="w sk2"><table><thead><tr><th>Veikals</th><th class="n">Preces</th><th>Pārbaudīts</th><th>Statuss</th></tr></thead><tbody id="s"></tbody></table></div>
 </main><script>
 const D=/*DATI*/null;
 const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -76,11 +88,12 @@ const eur=x=>x.toLocaleString("lv",{minimumFractionDigits:2,maximumFractionDigit
 const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f'’]/g,"").toLowerCase();
 const last=o=>o.h[o.h.length-1],cena=o=>last(o)[2],nop=o=>o.akt&&last(o)[3]!="nav";
 for(const s of D.skirnes)s.p.sort((a,b)=>(V[a.v]?.i??99)-(V[b.v]?.i??99)||cena(a)-cena(b));
-function kops(s,p){
+function kops(s,p,v){
  let a=s.p.filter(o=>o.akt&&o.q==1&&(!p||nop(o)));if(!a.length)return null;
  const b=a.some(nop)?a.filter(nop):a,lo=b.reduce((x,y)=>cena(y)<cena(x)?y:x),hi=a.reduce((x,y)=>cena(y)>cena(x)?y:x);
- // Izmaiņa: tā paša lētākā piedāvājuma cena pret tā pirmo novēroto cenu.
- return{s,a,lo,hi,sh:new Set(a.map(o=>o.v)).size,ch:cena(lo)-lo.h[0][2],hist:lo.h.length>1||lo.h[0][0]!=lo.h[0][1]};}
+ // Izmaiņa: lētākā piedāvājuma (vai izvēlētā veikala lētākā) cena pret tā pirmo novēroto cenu.
+ const w=a.filter(o=>o.v==v),z=v&&w.length?(w.some(nop)?w.filter(nop):w).reduce((x,y)=>cena(y)<cena(x)?y:x):lo;
+ return{s,a,lo,hi,sh:new Set(a.map(o=>o.v)).size,z,ch:cena(z)-z.h[0][2],hist:z.h.length>1||z.h[0][0]!=z.h[0][1]};}
 // Šķirnes, kas lietotājam jau ir: {atslēga: nosaukums}. Glabājas tikai šajā pārlūkā.
 const GL="peonijas.man";let man={},glab=true;
 function lasitMan(){try{const x=JSON.parse(localStorage.getItem(GL)||"{}");man=x&&typeof x=="object"&&!Array.isArray(x)?x:{}}catch{man={};glab=false}
@@ -88,30 +101,31 @@ function lasitMan(){try{const x=JSON.parse(localStorage.getItem(GL)||"{}");man=x
  for(const k of Object.keys(man)){const j=D.sin?.[k];if(j&&j!=k){man[j]=man[k];delete man[k]}}}
 const irMan=s=>Object.hasOwn(man,s.k);
 function atzimet(s,ir){lasitMan();if(ir)man[s.k]=s.n;else delete man[s.k];try{localStorage.setItem(GL,JSON.stringify(man))}catch{glab=false}zim()}
-const plats=()=>innerWidth>1020;let open=null,per=0,srt={k:"n",d:1};
+const plats=()=>innerWidth>1180;let open=null,per=0,srt={k:"n",d:1};
 // Skaitam un starpībai noderīgāk sākt ar lielāko.
 const kart=k=>{srt=k==srt.k?{k,d:-srt.d}:{k,d:k=="v"||k=="d"||k=="h"?-1:1};open=null;zim()};
 function zim(){
  const q=fold($("q").value.trim()),v=$("v").value,p=$("p").checked,im=$("i").value;
- let r=D.skirnes.map(s=>kops(s,p)).filter(k=>k&&fold(k.s.n).includes(q)&&(!v||k.a.some(x=>x.v==v))&&(im==""||irMan(k.s)==(im=="1"))&&(im=="1"||!$("m").checked||k.sh>1));
+ let r=D.skirnes.map(s=>kops(s,p,v)).filter(k=>k&&fold(k.s.n).includes(q)&&(!v||k.a.some(x=>x.v==v))&&(im==""||irMan(k.s)==(im=="1"))&&(im=="1"||!$("m").checked||k.sh>1));
  const nm=(a,b)=>a.s.n.localeCompare(b.s.n,"en"),val={v:k=>k.sh,l:k=>cena(k.lo),h:k=>cena(k.hi),z:k=>k.ch,d:k=>cena(k.hi)-cena(k.lo)}[srt.k];
  // Vienādas vērtības vienmēr sakārto pēc nosaukuma.
  r.sort((a,b)=>srt.d*(srt.k=="n"?nm(a,b):srt.k=="k"?vn(a.lo.v).localeCompare(vn(b.lo.v),"lv"):val(a)-val(b))||nm(a,b));
  $("hd").querySelectorAll("th").forEach(t=>t.dataset.k==srt.k?t.setAttribute("aria-sort",srt.d>0?"ascending":"descending"):t.removeAttribute("aria-sort"));
- $("o").value=srt.k;$("dir").textContent=srt.k=="n"||srt.k=="k"?(srt.d>0?"A–Z":"Z–A"):srt.d>0?"Mazākais vispirms":"Lielākais vispirms";
+ $("zv").textContent=v?vn(v):"";$("o").value=srt.k;$("dir").textContent=srt.k=="n"||srt.k=="k"?(srt.d>0?"A–Z":"Z–A"):srt.d>0?"Mazākais vispirms":"Lielākais vispirms";
  if(plats()&&!r.some(k=>D.skirnes.indexOf(k.s)==open))open=r.length?D.skirnes.indexOf(r[0].s):null;
- $("t").innerHTML=r.map(k=>{const i=D.skirnes.indexOf(k.s),c=Math.abs(k.ch)<.005?(k.hist?"nemainīga":"–"):k.ch<0?`<span class="lo">▼ ${eur(-k.ch)}</span>`:`<span class="hi">▲ ${eur(k.ch)}</span>`;
-  return`<tr class="sk${open==i?" sel":""}${irMan(k.s)?" ir":""}" data-i="${i}"><td class="ck"><input type="checkbox" data-man="${i}"${irMan(k.s)?" checked":""} aria-label="Man jau ir: ${E(k.s.n)}"></td><td class="nm"><button aria-expanded="${open==i}">${E(k.s.n)}</button></td><td class="n x">${k.sh}</td><td class="n"><b>${eur(cena(k.lo))}</b></td><td class="x">${E(vn(k.lo.v))}${last(k.lo)[3]=="nav"?' <span class="m">(izpārdota)</span>':""}</td><td class="n x y">${k.sh>1?eur(cena(k.hi)):"–"}</td><td class="n">${c}</td></tr>`+(open==i&&!plats()?`<tr class="d"><td colspan="7"><div class="in det">${det(k.s)}</div></td></tr>`:"")}).join("");
+ $("t").innerHTML=r.map(k=>{const i=D.skirnes.indexOf(k.s),c=Math.abs(k.ch)<.005?(k.hist?"nemainīga":"–"):k.ch<0?`<span class="lo">▼ ${eur(-k.ch)}</span>`:`<span class="hi">▲ ${eur(k.ch)}</span>`,cs=Math.abs(k.ch)>=.005?`${eur(k.z.h[0][2]).slice(0,-2)} → ${eur(cena(k.z))}`:k.z!=k.lo?`${eur(cena(k.z))}`:"";
+  return`<tr class="sk${open==i?" sel":""}${irMan(k.s)?" ir":""}" data-i="${i}"><td class="ck"><input type="checkbox" data-man="${i}"${irMan(k.s)?" checked":""} aria-label="Man jau ir: ${E(k.s.n)}"></td><td class="nm"><button aria-expanded="${open==i}">${E(k.s.n)}</button></td><td class="n x">${k.sh}</td><td class="n"><b>${eur(cena(k.lo))}</b></td><td class="x">${E(vn(k.lo.v))}${last(k.lo)[3]=="nav"?' <span class="m">(izpārdota)</span>':""}</td><td class="n x y">${k.sh>1?eur(cena(k.hi)):"–"}</td><td class="n">${c}${cs?`<div class="m">${cs}</div>`:""}</td></tr>`+(open==i&&!plats()?`<tr class="d"><td colspan="7"><div class="in det">${det(k.s)}</div></td></tr>`:"")}).join("");
  $("nav").textContent=r.length?`Rāda ${r.length} no ${D.skirnes.length} šķirnēm. Tev jau ir: ${D.skirnes.filter(irMan).length}.${glab?"":" Pārlūks neļauj saglabāt atzīmes."}`:D.skirnes.length?"Neviena šķirne neatbilst izvēlei.":"Datu vēl nav. Palaid pirmo pārbaudi GitHub sadaļā Actions.";
  $("pan").innerHTML=plats()?open!=null?det(D.skirnes[open]):"<p>Izvēlies šķirni.</p>":"";
  if(open!=null)graf(D.skirnes[open]);
 }
-const ser=s=>s.p.filter(o=>o.q==1).sort((a,b)=>b.akt-a.akt||cena(a)-cena(b)).slice(0,8).sort((a,b)=>(V[a.v]?.i??99)-(V[b.v]?.i??99));
+// Grafikā tikai lētākais piedāvājums vai izvēlētā veikala piedāvājums.
+const ser=s=>{const k=kops(s,$("p").checked,$("v").value);return k?[k.z]:[]};
 const PER=[[91,"3 mēn."],[365,"1 gads"],[1096,"3 gadi"],[0,"Viss"]];
 const pieej=o=>last(o)[3]=="nav"?"izpārdota":last(o)[3]=="ir"&&o.a?`ir, ${o.a} gab.`:E(last(o)[3]);
 function det(s){const S=ser(s);
- return`<h2>${E(s.n)}</h2><label class="man"><input type="checkbox" data-man="${D.skirnes.indexOf(s)}"${irMan(s)?" checked":""}>Man jau ir</label><div class="per" role="group" aria-label="Periods">${PER.map(p=>`<button type="button" data-p="${p[0]}" aria-pressed="${per==p[0]}">${p[1]}</button>`).join("")}</div><div class="lg">${S.map((o,i)=>`<span><i style="background:var(--s${i+1})"></i>${E(vn(o.v))}</span>`).join("")}</div><div class="g" id="g"></div>
- <div class="w" style="margin-top:14px"><table><thead><tr><th>Veikals un prece</th><th class="n">Cena</th><th>Pieejamība</th></tr></thead><tbody>${[...s.p].sort((a,b)=>b.akt-a.akt||cena(a)/a.q-cena(b)/b.q).map(o=>`<tr><td><b>${E(vn(o.v))}</b><br><a href="${href(o.u)}" target="_blank" rel="noopener">${E(o.t)}</a>${o.h.length>1?`<details class="m"><summary>Cenu vēsture (${o.h.length})</summary>${o.h.map(h=>`${dat(h[0])}${h[0]==h[1]?"":"–"+dat(h[1])}: ${eur(h[2])}`).reverse().join("<br>")}</details>`:""}</td><td class="n">${eur(cena(o))}${o.q>1?`<div class="m">${o.q} gab., ${eur(cena(o)/o.q)}/gab.</div>`:""}</td><td>${o.akt?pieej(o):"vairs nav sarakstā"}</td></tr>`).join("")}</tbody></table></div>`}
+ return`<h2>${E(s.n)}</h2><label class="man"><input type="checkbox" data-man="${D.skirnes.indexOf(s)}"${irMan(s)?" checked":""}>Man jau ir</label><div class="per" role="group" aria-label="Periods">${PER.map(p=>`<button type="button" data-p="${p[0]}" aria-pressed="${per==p[0]}">${p[1]}</button>`).join("")}</div><div class="lg">${S.map((o,i)=>`<span><i style="background:var(--s${i+1})"></i>${E(vn(o.v))} <span class="m">(${$("v").value?"izvēlētais veikals":"lētākais piedāvājums"})</span></span>`).join("")}</div><div class="g" id="g"></div>
+ <div class="w" style="margin-top:14px"><table><thead><tr><th>Veikals un prece</th><th class="n">Cena</th><th>Pieejamība</th></tr></thead><tbody>${[...s.p].sort((a,b)=>b.akt-a.akt||cena(a)/a.q-cena(b)/b.q).map(o=>`<tr><td><b>${E(vn(o.v))}</b><br><a href="${href(o.u)}" target="_blank" rel="noopener">${E(o.t)}</a>${o==S[0]&&o.h.length>1?`<details class="m"><summary>Cenu vēsture (${o.h.length})</summary>${o.h.map(h=>`${dat(h[0])}${h[0]==h[1]?"":"–"+dat(h[1])}: ${eur(h[2])}`).reverse().join("<br>")}</details>`:""}</td><td class="n">${eur(cena(o))}${o.q>1?`<div class="m">${o.q} gab., ${eur(cena(o)/o.q)}/gab.</div>`:""}</td><td>${o.akt?pieej(o):"vairs nav sarakstā"}</td></tr>`).join("")}</tbody></table></div>`}
 function graf(s){const g=$("g");if(!g)return;const S=ser(s);if(!S.length){g.remove();return}
  const W=Math.max(280,g.clientWidth),H=280,L=44,R=14,T=12,B=26,al=S.flatMap(o=>o.h);
  const DN=864e5,b=Math.max(...al.map(h=>ts(h[1]))),sak=Math.min(...al.map(h=>ts(h[0])));
@@ -145,6 +159,36 @@ addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){per=+b.d
 $("s").innerHTML=D.veikali.map(v=>`<tr><td><a href="${href(v.u)}" target="_blank" rel="noopener">${E(v.n)}</a> <span class="m">${E(v.c)}</span></td><td class="n">${v.sk}</td><td>${dat(v.d)}</td><td>${v.m&&v.s!="ok"?"jāielasa no pārlūka":v.s=="ok"?"✓ nolasīts":v.d?"⚠ "+E(v.s):E(v.s)}${v.z&&!v.m?`<div class="m">${E(v.z)}${v.s!="ok"&&v.ok?` Pēdējie dati: ${dat(v.ok)}.`:""}</div>`:""}</td></tr>`).join("");
 const pd=D.veikali.map(v=>v.ok).filter(Boolean).sort().pop();$("ks").textContent=pd?`${D.skirnes.length} šķirnes, ${D.veikali.filter(v=>v.ok).length} veikali. Pēdējā pārbaude ${D.t?new Date(D.t).toLocaleString("lv",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):dat(pd)}.`:"";
 zim();
+// Skats #letakas: katru šķirni pieskaita veikalam ar zemāko nopērkamo cenu.
+const LT=min=>D.skirnes.map(s=>kops(s,true)).filter(k=>k&&k.sh>=min).map(k=>({...k,vien:[...new Set(k.a.filter(o=>nop(o)&&cena(o)-cena(k.lo)<.025).map(o=>o.v))],nak:k.a.filter(o=>o.v!=k.lo.v).sort((a,b)=>cena(a)-cena(b))[0]}));
+const skaiti=L=>{const m=new Map;for(const k of L)m.set(k.lo.v,(m.get(k.lo.v)||0)+1);return[...m].sort((a,b)=>b[1]-a[1]||vn(a[0]).localeCompare(vn(b[0]),"lv"))};
+// Krāsa pieder veikalam un nemainās, pārslēdzot skatu; pārējiem aiz astotā ir pelēka.
+const LK={};{const p={};for(const m of[1,2]){const L=LT(m);for(const[v,n]of skaiti(L))p[v]=(p[v]||0)+n/L.length}Object.keys(p).sort((a,b)=>p[b]-p[a]).slice(0,8).forEach((v,i)=>LK[v]=`var(--s${i+1})`)}
+const kras=v=>LK[v]||"#8a8f94";let lsel=null;
+function zimL(){
+ const L=LT($("lm").checked?2:1),S=skaiti(L),N=L.length;if(!S.some(x=>x[0]==lsel))lsel=null;
+ const pc=n=>(n/N*100).toLocaleString("lv",{maximumFractionDigits:n/N<.1?1:0})+" %",W=Math.max(280,$("pg").clientWidth||280),plt=W>=480,R=plt?130:Math.min(120,W/2-44),H=2*R+56,cx=W/2,cy=H/2;let a=-Math.PI/2,o="",t="";
+ const pt=(r,x)=>`${cx+r*Math.cos(x)} ${cy+r*Math.sin(x)}`;
+ for(const[v,n]of S){const d=n/N*2*Math.PI,b=a+d,m=a+d/2;
+  o+=`<path data-lv="${E(v)}"${lsel&&lsel!=v?' class="bl"':""} fill="${kras(v)}" d="${S.length==1?`M${cx-R} ${cy}a${R} ${R} 0 1 0 ${2*R} 0a${R} ${R} 0 1 0 ${-2*R} 0Z`:`M${cx} ${cy}L${pt(R,a)}A${R} ${R} 0 ${d>Math.PI?1:0} 1 ${pt(R,b)}Z`}"/>`;
+  if(n/N>=.05){const c=Math.cos(m);t+=`<text x="${cx+(R+12)*c}" y="${cy+(R+12)*Math.sin(m)+4}" text-anchor="${c>.15?"start":c<-.15?"end":"middle"}">${plt?E(vn(v))+" ":""}${pc(n)}</text>`}
+  a=b}
+ $("pg").innerHTML=N?`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Lētāko šķirņu sadalījums pa veikaliem">${o}${t}</svg><div class="tip" hidden></div>`:"";
+ $("lk").textContent=N?`Nopērkamās šķirnes${$("lm").checked?", ko pārdod vismaz divi veikali":""}: ${N}. Uzklikšķini uz veikala, lai redzētu tikai tā šķirnes.`:"Nav datu.";
+ $("lv").innerHTML=S.map(([v,n])=>`<tr data-lv="${E(v)}"${lsel==v?' class="sel"':""}><td><button type="button" aria-pressed="${lsel==v}"><i class="kr" style="background:${kras(v)}"></i>${E(vn(v))}</button></td><td class="n">${n}</td><td class="n">${pc(n)}</td></tr>`).join("");
+ const r=L.filter(k=>!lsel||k.lo.v==lsel),ord=Object.fromEntries(S.map((x,i)=>[x[0],i]));r.sort((a,b)=>ord[a.lo.v]-ord[b.lo.v]||a.s.n.localeCompare(b.s.n,"en"));
+ $("lh").textContent=`${lsel?vn(lsel):"Visi veikali"}: ${r.length}`;$("la").hidden=!lsel;
+ $("lt").innerHTML=r.map(k=>`<tr><td><a href="${href(k.lo.u)}" target="_blank" rel="noopener">${E(k.s.n)}</a></td><td><i class="kr" style="background:${kras(k.lo.v)}"></i>${E(vn(k.lo.v))}${k.vien.length>1?`<div class="m">praktiski tāda pati cena: ${E(k.vien.filter(v=>v!=k.lo.v).map(vn).join(", "))}</div>`:""}</td><td class="n"><b>${eur(cena(k.lo))}</b></td><td class="n x">${k.nak?`${eur(cena(k.nak))}<div class="m">${E(vn(k.nak.v))}</div>`:"–"}</td></tr>`).join("");
+ const vd=L.filter(k=>k.vien.length>1).length;
+ $("lz").textContent=`Cena ir par vienu stādu, bez piegādes; izpārdotās neskaita.${vd?` ${vd} šķirnēm zemākā cena vairākos veikalos atšķiras ne vairāk kā par 2 centiem; diagrammā tās pieskaitītas tikai vienam veikalam.`:""}`;
+ const g=$("pg"),tip=g.querySelector(".tip");
+ g.onpointermove=e=>{const v=e.target.dataset?.lv;if(!tip)return;tip.hidden=!v;if(!v)return;const n=S.find(x=>x[0]==v)[1],b=g.getBoundingClientRect(),x=e.clientX-b.left;tip.innerHTML=`Lētākās šķirnes: <b>${n}</b> (${pc(n)})<div class="m">${E(vn(v))}</div>`;tip.style.left=(x>W/2?x-tip.offsetWidth-12:x+12)+"px";tip.style.top=e.clientY-b.top-20+"px"};
+ g.onpointerleave=()=>{if(tip)tip.hidden=true};
+}
+$("lp").addEventListener("click",e=>{const x=e.target.closest("[data-lv]");if(x){const v=x.dataset.lv,f=e.target.closest("button");lsel=lsel==v?null:v;zimL();if(f)$("lv").querySelector(`[data-lv="${v}"] button`)?.focus({preventScroll:true})}});
+$("la").onclick=()=>{lsel=null;zimL()};$("lm").onchange=zimL;
+function skats(){const l=location.hash=="#letakas";document.body.classList.toggle("pie",l);$("ls").textContent=l?"← Visas cenas":"Diagramma: kurā veikalā šķirnes ir lētākās";$("ls").href=l?"#":"#letakas";l?zimL():zim()}
+addEventListener("hashchange",()=>{skats();scrollTo(0,0)});addEventListener("resize",()=>{if(document.body.classList.contains("pie"))zimL()});skats();
 // Poga "Atjaunot": palaiž GitHub darbu cenas.yml un gaida, līdz publicēta jauna lapa.
 const TK="peonijas.atslega",AK="peonijas.palaists",WF=`https://api.github.com/repos/${D.repo}/actions/workflows/cenas.yml`;
 const gl={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};

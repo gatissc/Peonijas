@@ -1,6 +1,6 @@
 # Peoniju cenas
 
-Reizi nedēļā (pirmdienas rītā) nolasa peoniju cenas veikalos no `veikali.yaml`, sapāro vienādas šķirnes un saglabā cenu vēsturi.
+Katru rītu nolasa peoniju cenas veikalos no `veikali.yaml`, sapāro vienādas šķirnes un saglabā cenu vēsturi.
 
 | Fails | Kas tajā ir |
 |---|---|
