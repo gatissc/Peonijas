@@ -290,3 +290,18 @@ def test_min_cena_skatas_cenu_bez_atlaides(tmp_path, pilna, preces):
     main(["peonita"], klients=K(), sakne=tmp_path, datums="2026-12-26")
     db = sqlite3.connect(tmp_path / "data" / "peonijas.db")
     assert db.execute("SELECT count(*) FROM cenas").fetchone()[0] == preces
+
+
+def test_nepilnas_automatiskas_lapas_neaizstaj_datus(tmp_path):
+    m = tmp_path / "manuali" / "eurohosta"
+    m.mkdir(parents=True)
+    kart = lambda n: "".join(f'<li><a href="https://www.eurohosta.com/peony-skirne{i}">Peony Skirne{chr(65+i)}x</a> €{i+5}.00 In stock</li>' for i in range(n))
+    def palaist(n, datums, vards="auto-1.html"):
+        (m / vards).write_text(f"<!--LAPA x--><ul>{kart(n)}</ul>", "utf-8")
+        r = main(["eurohosta"], klients=type("K", (), {})(), sakne=tmp_path, datums=datums)
+        db = sqlite3.connect(tmp_path / "data" / "peonijas.db")
+        return r, db.execute("SELECT statuss, preces FROM parbaudes WHERE datums=?", (datums,)).fetchone(), list(m.glob("*.html"))
+    assert palaist(10, "2026-12-26") == (0, ("ok", 10), [])
+    assert palaist(4, "2026-12-27") == (1, ("kļūda", 0), [])
+    assert palaist(9, "2026-12-28") == (0, ("ok", 9), [])
+    assert palaist(4, "2026-12-29", "lapa.html") == (0, ("ok", 4), [])   # paša saglabātai lapai tic

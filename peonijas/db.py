@@ -90,6 +90,12 @@ def saglabat(db, veikals, datums, ieraksti, statuss="ok", piezime=""):
                    (veikals, datums, statuss, len(ieraksti), piezime))
 
 
+def pedejais_skaits(db, veikals) -> int:
+    """Cik preču bija pēdējā veiksmīgajā pārbaudē."""
+    r = db.execute("SELECT preces FROM parbaudes WHERE veikals=? AND statuss='ok' ORDER BY datums DESC LIMIT 1", (veikals,)).fetchone()
+    return r[0] if r else 0
+
+
 def parrekinat_skirnes(db, funkcija):
     """Piemēro jaunākos sinonīmus arī vecajiem ierakstiem."""
     with db:

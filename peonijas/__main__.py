@@ -93,6 +93,7 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
             print(f"[izlaists] {kods}: gaida pārlūkā saglabātu lapu mapē manuali/{kods}/", flush=True)
             manuali += 1
             continue
+        automatiski = bool(faili) and kods not in parluks and all(f.name.startswith("auto-") for f in faili)
         BEZ_CENAS.clear()
         kl.termins = time.time() + visi[kods].get("laiks", 300)
         try:
@@ -108,6 +109,9 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
             statuss = "ok" if ier or (piezime and not visi[kods].get("kurss")) else "kļūda"
             if statuss != "ok":
                 piezime = f"Lapa atvērās, bet preces neatrada. Atbilde: {getattr(kl, 'pedeja', '?')}"
+            # Datora automātiski sūtītās lapas var būt nepilnas; tad vecos datus nedzēš.
+            if db and automatiski and statuss == "ok" and (bija := D.pedejais_skaits(db, kods)) and len(ier) < 0.7 * bija:
+                raise Kluda(f"Automātiski atsūtītas tikai {len(ier)} preces, iepriekš bija {bija}. Ja tas ir pareizi, ielasi veikalu ar grāmatzīmi")
         except Kluda as e:
             ier, izl, statuss, piezime = [], [], "kļūda", str(e)
         except Exception as e:  # viens salūzis veikals nedrīkst apturēt pārējos
@@ -125,7 +129,7 @@ def main(argv=None, klients=None, sakne=SAKNE, datums=None):
                 print("   (izlaists)", x)
         else:
             D.saglabat(db, kods, datums, ier, statuss, piezime)
-            if statuss == "ok":
+            if statuss == "ok" or automatiski:
                 for f in faili:   # ielasīts; lai nākamreiz veco lapu neuzskatītu par jaunu
                     f.unlink()
     if a.izmegini:
