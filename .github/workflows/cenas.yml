@@ -1,7 +1,7 @@
 name: Peoniju cenas
 on:
   schedule:
-    - cron: "23 4 * * 1"   # pirmdienās 04:23 UTC (Rīgā 6:23 ziemā, 7:23 vasarā)
+    - cron: "23 4 * * *"   # katru dienu 04:23 UTC (Rīgā 6:23 ziemā, 7:23 vasarā)
   workflow_dispatch:
     inputs:
       lapas:
